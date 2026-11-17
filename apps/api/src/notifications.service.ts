@@ -1,4 +1,4 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from './prisma.service.js';
 import webpush from 'web-push';
 import { isIP } from 'node:net';
@@ -6,20 +6,44 @@ import { isIP } from 'node:net';
 type SubscriptionPayload = { endpoint: string; keys: { p256dh: string; auth: string } };
 
 const DAILY_REMINDER_MESSAGES = [
-  { title: 'Đến giờ ghi lại chi tiêu rồi!', body: 'Dành một phút cập nhật các khoản bạn đã chi hôm nay nhé.' },
-  { title: 'Hôm nay bạn đã chi những gì?', body: 'Ghi lại vài khoản nhỏ ngay bây giờ để cuối tháng không phải nhớ lại.' },
-  { title: 'Cập nhật ví một chút nhé', body: 'Thêm các khoản thu chi trong ngày để số dư luôn chính xác.' },
-  { title: 'Một phút cho kế hoạch tài chính', body: 'Ghi lại chi tiêu hôm nay để xem ngân sách còn lại bao nhiêu.' },
-  { title: 'Đừng quên những khoản nhỏ', body: 'Một ly cà phê hay chuyến xe cũng đáng được ghi lại đó.' },
-  { title: 'Khép lại ngày với sổ chi tiêu gọn gàng', body: 'Cập nhật giao dịch hôm nay để ngày mai bắt đầu thật nhẹ nhàng.' },
-  { title: 'Ghé BudgetMap một chút nha', body: 'Bạn chỉ mất ít phút để ghi lại những gì đã chi trong hôm nay.' },
-  { title: 'Theo dõi chi tiêu đều đặn nhé', body: 'Ghi lại hôm nay để nhận ra thói quen chi tiêu của mình rõ hơn.' },
-  { title: 'Ngân sách hôm nay thế nào rồi?', body: 'Cập nhật các khoản đã dùng và kiểm tra phần ngân sách còn lại.' },
-  { title: 'Lưu lại chi tiêu trước khi quên', body: 'Thêm nhanh giao dịch trong ngày để hành trình quản lý tiền luôn liền mạch.' },
-  { title: 'Bạn đang quản lý tiền rất tốt', body: 'Duy trì thói quen ghi chép hôm nay để kế hoạch tháng luôn sát thực tế.' },
-  { title: 'Đến lúc nhìn lại hôm nay rồi', body: 'Ghi lại các khoản đã chi và yên tâm khép lại một ngày nhé.' },
+  { title: 'Bạn lại quên ghi chi tiêu rồi nè!', body: 'Không sao, BudgetMap ở đây nhắc bạn lưu lại liền đây.' },
+  { title: 'Hôm nay ví mình đi đâu rồi ta?', body: 'Kể BudgetMap nghe vài khoản bạn vừa chi nha, ghi nhanh lắm!' },
+  { title: 'A lô, có khoản chi cần ghi nhớ!', body: 'Mở sổ ra cập nhật một chút để số dư khỏi chơi trốn tìm nhé.' },
+  { title: 'Một phút thôi, ví vui cả ngày!', body: 'Ghi lại chi tiêu ngay bây giờ để ngân sách luôn trong tầm tay.' },
+  { title: 'Ly cà phê cũng muốn được ghi tên đó!', body: 'Đừng để mấy khoản nhỏ lẻ lẻn mất khỏi sổ chi tiêu nha.' },
+  { title: 'Sắp hết ngày, mình điểm danh khoản chi nhé!', body: 'Ghi lại hôm nay cho ngày mai khỏi phải ngồi nhớ ngược nhớ xuôi.' },
+  { title: 'BudgetMap ghé thăm bạn đây!', body: 'Có khoản nào vừa tiêu thì ghi nhanh vào sổ cùng mình nha.' },
+  { title: 'Ghi đều tay, cuối tháng thảnh thơi!', body: 'Cập nhật chi tiêu hôm nay để xem tiền của mình đi đâu nhé.' },
+  { title: 'Ngân sách đang gọi bạn kìa!', body: 'Vào xem hôm nay đã chi gì và ví còn khỏe không nào.' },
+  { title: 'Ghi liền kẻo trí nhớ nghỉ giải lao!', body: 'Thêm khoản chi ngay lúc này, vài giây thôi là xong ấy mà.' },
+  { title: 'Bạn quản lý tiền cừ lắm đó!', body: 'Thêm một chút đều đặn hôm nay là kế hoạch tháng càng chuẩn nha.' },
+  { title: 'Chốt sổ hôm nay thôi bạn ơi!', body: 'Ghi lại vài khoản đã chi rồi thảnh thơi khép lại một ngày nhé.' },
+  { title: 'Hóa đơn đang chờ được lên sổ kìa!', body: 'Chụp ảnh hóa đơn để BudgetMap giúp bạn lưu khoản chi thật nhanh.' },
+  { title: 'Tách! Hóa đơn đã được ghi nhớ', body: 'Dùng tính năng quét hóa đơn, đỡ phải nhập từng khoản nha.' },
+  { title: 'Đừng để hóa đơn đi lạc nhé!', body: 'Chụp lại hóa đơn ngay để khoản chi không trốn khỏi sổ mình.' },
+  { title: 'Một tấm ảnh, xong ngay khoản chi!', body: 'Mở tính năng quét hóa đơn và để BudgetMap phụ bạn một tay.' },
+  { title: 'Mua xong rồi, quét hóa đơn thôi!', body: 'Lưu giao dịch ngay khi còn nhớ rõ mình vừa sắm gì nha.' },
+  { title: 'Hóa đơn hóa thành giao dịch, nghe tiện chưa!', body: 'Chụp hóa đơn để thêm khoản chi vào sổ nhanh gọn lẹ.' },
+  { title: 'Camera sẵn sàng, hóa đơn đâu nào?', body: 'Quét hóa đơn để theo dõi số tiền đã mua mà không cần nhớ dai.' },
+  { title: 'Tách một cái, chi tiêu vào sổ!', body: 'Chụp hóa đơn và để BudgetMap giúp bạn ghi lại giao dịch nhé.' },
+  { title: 'Ví vừa kể chuyện gì với bạn đó?', body: 'Ghé ghi lại vài khoản chi nha, BudgetMap hứa nghe không phán xét!' },
 ];
 const DAILY_REMINDER_TIMES = ['13:00', '18:00', '22:00'];
+const MONTHLY_REMINDER_TIME = '20:00';
+const MONTHLY_PLAN_MESSAGES = [
+  { title: 'Sang tháng mình tính trước nhé!', body: 'Ngày 25 rồi đó, ghé tạo kế hoạch tháng sau để tiền nong khỏi chạy lung tung nha.' },
+  { title: 'Kế hoạch tháng mới đang chờ bạn', body: 'Dành vài phút dự trù thu chi tháng sau, BudgetMap phụ bạn giữ mọi thứ ngăn nắp.' },
+  { title: 'Lên kế hoạch trước, ví đỡ bất ngờ!', body: 'Tạo kế hoạch cho tháng sau ngay hôm nay để biết tiền sẽ đi đâu về đâu nhé.' },
+  { title: 'Ngày 25: hẹn ví mình lên kế hoạch!', body: 'Chọn ngân sách và mục tiêu tiết kiệm cho tháng tới trước khi lịch lật trang nha.' },
+  { title: 'Tháng sau mình để dành được bao nhiêu ta?', body: 'Mở kế hoạch tháng mới và đặt trước khoản chi, khoản tiết kiệm cho mình nhé.' },
+];
+const MONTHLY_REVIEW_MESSAGES = [
+  { title: 'Tháng trước tiền vào, tiền ra thế nào?', body: 'Bản tổng kết dòng tiền đã sẵn sàng. Ghé xem và so sánh với tháng trước nữa nhé!' },
+  { title: 'Cùng nhìn lại hành trình tiền bạc nào!', body: 'Mở mục Phân tích để xem thu chi tháng vừa rồi và so sánh các tháng nha.' },
+  { title: 'Tiền tháng rồi đã đi du lịch đâu?', body: 'Xem thống kê dòng tiền tháng trước để khám phá khoản nào tăng, khoản nào giảm nhé.' },
+  { title: 'Báo cáo tháng trước vừa lên sóng!', body: 'Ghé Phân tích xem tổng thu chi và đối chiếu với tháng trước nữa nha.' },
+  { title: 'Một tháng chi tiêu, nhiều điều hay ho!', body: 'Xem lại dòng tiền tháng vừa rồi để hiểu thói quen và chuẩn bị tháng này tốt hơn.' },
+];
 
 @Injectable()
 export class NotificationsService {
@@ -37,16 +61,16 @@ export class NotificationsService {
   }
 
   async updateReminder(userId: string, input: { enabled: boolean; times: string[] }) {
-    if (!Array.isArray(input.times) || input.times.length !== DAILY_REMINDER_TIMES.length || DAILY_REMINDER_TIMES.some((time) => !input.times.includes(time)) || input.times.some((time) => !DAILY_REMINDER_TIMES.includes(time))) throw new ForbiddenException('INVALID_REMINDER_TIMES');
-    const existing = await this.db.user.findUniqueOrThrow({ where: { id: userId }, select: { dailyReminderEnabled: true } });
-    const updated = await this.db.user.update({ where: { id: userId }, data: { dailyReminderTime: DAILY_REMINDER_TIMES[0], dailyReminderTimes: DAILY_REMINDER_TIMES, dailyReminderEnabled: input.enabled && existing.dailyReminderEnabled } });
+    if (!input || typeof input.enabled !== 'boolean' || !Array.isArray(input.times) || input.times.length !== DAILY_REMINDER_TIMES.length || DAILY_REMINDER_TIMES.some((time) => !input.times.includes(time)) || input.times.some((time) => !DAILY_REMINDER_TIMES.includes(time))) throw new BadRequestException('INVALID_REMINDER_SETTINGS');
+    const updated = await this.db.user.update({ where: { id: userId }, data: { dailyReminderTime: DAILY_REMINDER_TIMES[0], dailyReminderTimes: DAILY_REMINDER_TIMES, dailyReminderEnabled: input.enabled } });
     return { dailyReminderTimes: updated.dailyReminderTimes, dailyReminderEnabled: updated.dailyReminderEnabled };
   }
 
   async subscribe(userId: string, input: SubscriptionPayload) {
+    if (!input || typeof input.endpoint !== 'string' || typeof input.keys?.p256dh !== 'string' || typeof input.keys?.auth !== 'string') throw new BadRequestException('INVALID_PUSH_ENDPOINT');
     let url: URL;
-    try { url = new URL(input.endpoint); } catch { throw new ForbiddenException('INVALID_PUSH_ENDPOINT'); }
-    if (url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password || !url.hostname.includes('.') || isIP(url.hostname) || url.hostname === 'localhost' || url.hostname.endsWith('.local') || url.hostname.endsWith('.internal') || !input.keys?.p256dh || !input.keys?.auth) throw new ForbiddenException('INVALID_PUSH_ENDPOINT');
+    try { url = new URL(input.endpoint); } catch { throw new BadRequestException('INVALID_PUSH_ENDPOINT'); }
+    if (url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password || !url.hostname.includes('.') || isIP(url.hostname) || url.hostname === 'localhost' || url.hostname.endsWith('.local') || url.hostname.endsWith('.internal') || !input.keys.p256dh || !input.keys.auth) throw new BadRequestException('INVALID_PUSH_ENDPOINT');
     await this.db.$transaction([
       this.db.pushSubscription.upsert({
         where: { endpoint: input.endpoint },
@@ -73,10 +97,26 @@ export class NotificationsService {
     if (!subscriptions.length) throw new ForbiddenException('PUSH_SUBSCRIPTION_NOT_FOUND');
     webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:hello@budgetmap.app', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
     const payload = JSON.stringify({ title: 'Thông báo thử BudgetMap', body: 'Thông báo đẩy trên thiết bị của bạn đã hoạt động.', url: '/notifications', tag: `test-push-${Date.now()}` });
-    const results = await Promise.allSettled(subscriptions.map((subscription) => webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, payload)));
-    const sent = results.filter((result) => result.status === 'fulfilled').length;
-    if (!sent) throw new ForbiddenException('PUSH_DELIVERY_FAILED');
-    return { sent };
+    const results = await Promise.all(subscriptions.map((subscription) => this.sendPush(subscription, payload)));
+    const sent = results.filter((result) => result === 'sent').length;
+    const failed = results.filter((result) => result === 'failed').length;
+    const expired = results.filter((result) => result === 'expired').length;
+    if (!sent) throw new ServiceUnavailableException('PUSH_DELIVERY_FAILED');
+    return { sent, failed, expired };
+  }
+
+  private async sendPush(subscription: { id: string; endpoint: string; p256dh: string; auth: string }, payload: string): Promise<'sent' | 'expired' | 'failed'> {
+    try {
+      await webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, payload);
+      return 'sent';
+    } catch (error) {
+      const statusCode = (error as { statusCode?: number }).statusCode;
+      if (statusCode === 404 || statusCode === 410) {
+        await this.db.pushSubscription.deleteMany({ where: { id: subscription.id } });
+        return 'expired';
+      }
+      return 'failed';
+    }
   }
 
   async markRead(userId: string, id: string) {
@@ -102,34 +142,64 @@ export class NotificationsService {
       dispatchWindow.set(time, date);
     }
     const dueTimes = DAILY_REMINDER_TIMES.filter((time) => dispatchWindow.has(time));
-    const users = dueTimes.length ? await this.db.user.findMany({ where: { dailyReminderEnabled: true }, include: { pushSubscriptions: true } }) : [];
+    const localYear = localNow.getUTCFullYear();
+    const localMonth = String(localNow.getUTCMonth() + 1).padStart(2, '0');
+    const nextPlanMonth = new Date(Date.UTC(localYear, localNow.getUTCMonth() + 1, 1));
+    const reviewMonth = new Date(Date.UTC(localYear, localNow.getUTCMonth() - 1, 1));
+    const monthlyEvent = dispatchWindow.has(MONTHLY_REMINDER_TIME) && localNow.getUTCDate() === 25
+      ? { kind: 'MONTHLY_PLAN_REMINDER', dateKey: `${localYear}-${localMonth}`, messages: MONTHLY_PLAN_MESSAGES, path: `/plans/${nextPlanMonth.getUTCFullYear()}/${String(nextPlanMonth.getUTCMonth() + 1).padStart(2, '0')}` }
+      : dispatchWindow.has(MONTHLY_REMINDER_TIME) && localNow.getUTCDate() === 1
+        ? { kind: 'MONTHLY_REVIEW_REMINDER', dateKey: `${localYear}-${localMonth}`, messages: MONTHLY_REVIEW_MESSAGES, path: `/analysis?month=${reviewMonth.getUTCFullYear()}-${String(reviewMonth.getUTCMonth() + 1).padStart(2, '0')}` }
+        : null;
+    const users = dueTimes.length || monthlyEvent ? await this.db.user.findMany({ where: { dailyReminderEnabled: true }, include: { pushSubscriptions: true } }) : [];
     const canPush = Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
     if (canPush) webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:hello@budgetmap.app', process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
     let created = 0;
+    let pushSent = 0;
+    let pushFailed = 0;
     for (const user of users) {
       const recentMessages = await this.db.notification.findMany({ where: { userId: user.id, kind: 'DAILY_REMINDER' }, orderBy: { createdAt: 'desc' }, take: DAILY_REMINDER_MESSAGES.length - 1, select: { title: true, body: true } });
       const recentKeys = new Set(recentMessages.map(({ title, body }) => `${title}\n${body}`));
-      const matchingTimes = dueTimes;
-      for (const time of matchingTimes) {
+      for (const time of dueTimes) {
         const freshMessages = DAILY_REMINDER_MESSAGES.filter(({ title, body }) => !recentKeys.has(`${title}\n${body}`));
         const message = (freshMessages.length ? freshMessages : DAILY_REMINDER_MESSAGES)[Math.floor(Math.random() * (freshMessages.length || DAILY_REMINDER_MESSAGES.length))];
         const slotKey = `${dispatchWindow.get(time)}-${time}`;
         const inserted = await this.db.notification.createMany({ data: [{ userId: user.id, kind: 'DAILY_REMINDER', dateKey: slotKey, ...message }], skipDuplicates: true });
-        if (!inserted.count) continue;
-        created++;
-        recentKeys.add(`${message.title}\n${message.body}`);
+        if (inserted.count) {
+          created++;
+          recentKeys.add(`${message.title}\n${message.body}`);
+        }
         const notification = await this.db.notification.findUniqueOrThrow({ where: { userId_kind_dateKey: { userId: user.id, kind: 'DAILY_REMINDER', dateKey: slotKey } } });
         if (!canPush) continue;
         const payload = JSON.stringify({ title: notification.title, body: notification.body, url: '/notifications', tag: `daily-reminder-${slotKey}` });
         for (const sub of user.pushSubscriptions) {
-          try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload); }
-          catch (error) {
-            const statusCode = (error as { statusCode?: number }).statusCode;
-            if (statusCode === 404 || statusCode === 410) await this.db.pushSubscription.deleteMany({ where: { id: sub.id } });
+          const result = await this.sendPush(sub, payload);
+          if (result === 'sent') pushSent++;
+          if (result === 'failed') pushFailed++;
+        }
+      }
+      if (monthlyEvent) {
+        const recentMessages = await this.db.notification.findMany({ where: { userId: user.id, kind: monthlyEvent.kind }, orderBy: { createdAt: 'desc' }, take: monthlyEvent.messages.length - 1, select: { title: true, body: true } });
+        const recentKeys = new Set(recentMessages.map(({ title, body }) => `${title}\n${body}`));
+        const freshMessages = monthlyEvent.messages.filter(({ title, body }) => !recentKeys.has(`${title}\n${body}`));
+        const pool = freshMessages.length ? freshMessages : monthlyEvent.messages;
+        const message = pool[Math.floor(Math.random() * pool.length)];
+        const inserted = await this.db.notification.createMany({ data: [{ userId: user.id, kind: monthlyEvent.kind, dateKey: monthlyEvent.dateKey, ...message }], skipDuplicates: true });
+        if (inserted.count) {
+          created++;
+        }
+        const notification = await this.db.notification.findUniqueOrThrow({ where: { userId_kind_dateKey: { userId: user.id, kind: monthlyEvent.kind, dateKey: monthlyEvent.dateKey } } });
+        if (canPush) {
+          const payload = JSON.stringify({ title: notification.title, body: notification.body, url: monthlyEvent.path, tag: `${monthlyEvent.kind}-${monthlyEvent.dateKey}` });
+          for (const sub of user.pushSubscriptions) {
+            const result = await this.sendPush(sub, payload);
+            if (result === 'sent') pushSent++;
+            if (result === 'failed') pushFailed++;
           }
         }
       }
     }
-    return { dateKey: [...dispatchWindow.values()][0], eligibleUsers: users.length, created, pushConfigured: canPush };
+    if (pushFailed) throw new ServiceUnavailableException(`PUSH_DELIVERY_FAILED:${pushFailed}`);
+    return { dateKey: [...dispatchWindow.values()][0], eligibleUsers: users.length, created, pushConfigured: canPush, pushSent };
   }
 }
