@@ -121,6 +121,8 @@ model Transaction {
   amount          Decimal         @db.Decimal(19, 2)
   transactionDate DateTime        @db.Date
   note            String?
+  idempotencyKey  String?
+  idempotencyRequestHash String?
   deletedAt       DateTime?
   user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   wallet          Wallet          @relation(fields: [walletId], references: [id], onDelete: Restrict)
@@ -131,6 +133,7 @@ model Transaction {
   @@index([userId, transactionDate, type])
   @@index([walletId, transactionDate])
   @@index([categoryId, transactionDate])
+  @@unique([userId, idempotencyKey])
 }
 
 model WalletTransfer {
@@ -141,6 +144,8 @@ model WalletTransfer {
   amount             Decimal  @db.Decimal(19, 2)
   transferDate      DateTime @db.Date
   note               String?
+  idempotencyKey     String?
+  idempotencyRequestHash String?
   deletedAt          DateTime?
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   sourceWallet       Wallet   @relation("TransferSource", fields: [sourceWalletId], references: [id], onDelete: Restrict)
@@ -151,6 +156,7 @@ model WalletTransfer {
   @@index([userId, transferDate])
   @@index([sourceWalletId, transferDate])
   @@index([destinationWalletId, transferDate])
+  @@unique([userId, idempotencyKey])
 }
 
 model MonthlyPlan {

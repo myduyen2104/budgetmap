@@ -478,6 +478,8 @@ export function MovementForm({
   const [note, setNote] = useState(old?.note ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const saveLock = useRef(false);
+  const pendingCreate = useRef<{ fingerprint: string; key: string } | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const isTransfer = kind === "TRANSFER";
   const activeWallets = wallets.filter((w) => !w.archivedAt);
@@ -488,6 +490,7 @@ export function MovementForm({
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (saveLock.current) return;
     const parsed = new Date(date + "T00:00:00Z");
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
@@ -519,40 +522,46 @@ export function MovementForm({
     if (!isTransfer && !category) return showError("Vui lòng chọn danh mục.");
     if (note.length > 500)
       return showError("Ghi chú không được vượt quá 500 ký tự.");
-    setBusy(true);
-    setError("");
-    try {
-      if (isTransfer) {
-        await api(editing ? `/transfers/${editing.item.id}` : "/transfers", {
-          method: editing ? "PATCH" : "POST",
-          body: JSON.stringify({
-            sourceWalletId: source,
-            destinationWalletId: destination,
-            amount: normalized,
-            transferDate: date,
-            note,
-          }),
-        });
-      } else {
-        const before = editing?.kind === "TRANSACTION" ? editing.item : null;
-        // Only changed references are sent when editing historical transactions.
-        const body = {
+    const before = editing?.kind === "TRANSACTION" ? editing.item : null;
+    const requestPath = isTransfer
+      ? editing ? `/transfers/${editing.item.id}` : "/transfers"
+      : editing ? `/transactions/${editing.item.id}` : "/transactions";
+    const requestMethod = editing ? "PATCH" : "POST";
+    const requestBody = isTransfer
+      ? {
+          sourceWalletId: source,
+          destinationWalletId: destination,
+          amount: normalized,
+          transferDate: date,
+          note,
+        }
+      : {
           amount: normalized,
           transactionDate: date,
           note,
           ...(!before || before.type !== kind ? { type: kind } : {}),
-          ...(!before || before.wallet.id !== source
-            ? { walletId: source }
-            : {}),
-          ...(!before || before.category.id !== category
-            ? { categoryId: category }
-            : {}),
+          ...(!before || before.wallet.id !== source ? { walletId: source } : {}),
+          ...(!before || before.category.id !== category ? { categoryId: category } : {}),
         };
-        await api(
-          editing ? `/transactions/${editing.item.id}` : "/transactions",
-          { method: editing ? "PATCH" : "POST", body: JSON.stringify(body) },
-        );
+    let idempotencyKey: string | undefined;
+    if (!editing) {
+      const fingerprint = JSON.stringify({ requestPath, requestBody });
+      if (pendingCreate.current?.fingerprint !== fingerprint) {
+        pendingCreate.current = { fingerprint, key: crypto.randomUUID() };
       }
+      idempotencyKey = pendingCreate.current.key;
+    }
+
+    saveLock.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      await api(requestPath, {
+        method: requestMethod,
+        body: JSON.stringify(requestBody),
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
+      });
+      pendingCreate.current = null;
       onSaved(
         editing
           ? "Đã cập nhật giao dịch."
@@ -563,6 +572,7 @@ export function MovementForm({
     } catch (e) {
       showError(errorMessage(e));
     } finally {
+      saveLock.current = false;
       setBusy(false);
     }
   }

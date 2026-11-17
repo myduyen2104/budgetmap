@@ -1,3 +1,165 @@
-import{BadRequestException,Inject,Injectable,NotFoundException}from'@nestjs/common';import{Prisma}from'@prisma/client';import{PrismaService}from'./prisma.service.js';import{TransferCreateDto,TransferUpdateDto}from'./transfers.dto.js';
-const dt=(v:string)=>{const d=new Date(`${v}T00:00:00.000Z`);if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==v)throw new BadRequestException('INVALID_DATE');return d};const amount=(v:string)=>{const d=new Prisma.Decimal(v);if(!d.gt(0)||d.decimalPlaces()>2||d.precision(true)>19)throw new BadRequestException('INVALID_AMOUNT');return d};
-@Injectable()export class TransfersService{constructor(@Inject(PrismaService)private readonly db:PrismaService){}private async wallets(uid:string,s:string,d:string){if(s===d)throw new BadRequestException('TRANSFER_SAME_WALLET');const rows=await this.db.wallet.findMany({where:{id:{in:[s,d]},userId:uid,archivedAt:null}});if(rows.length!==2)throw new NotFoundException('NOT_FOUND');}private out(t:{id:string;amount:Prisma.Decimal;transferDate:Date;note:string|null;createdAt:Date;sourceWallet:{id:string;name:string};destinationWallet:{id:string;name:string}}){return{...t,amount:t.amount.toFixed(2),transferDate:t.transferDate.toISOString().slice(0,10)}}async list(uid:string,q:{month?:string;walletId?:string;page?:string;pageSize?:string}){let from:Date|undefined,to:Date|undefined;if(q.month){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(q.month))throw new BadRequestException('INVALID_DATE');from=dt(`${q.month}-01`);const n=new Date(from);n.setUTCMonth(n.getUTCMonth()+1);to=new Date(n.getTime()-1)}const page=Math.max(1,Number(q.page??1)||1),pageSize=Math.min(100,Math.max(1,Number(q.pageSize??20)||20));const where:Prisma.WalletTransferWhereInput={userId:uid,deletedAt:null,...(q.walletId?{OR:[{sourceWalletId:q.walletId},{destinationWalletId:q.walletId}]}:{}),...((from||to)?{transferDate:{...(from?{gte:from}:{}),...(to?{lte:to}:{})}}:{})};const[items,total]=await Promise.all([this.db.walletTransfer.findMany({where,include:{sourceWallet:{select:{id:true,name:true}},destinationWallet:{select:{id:true,name:true}}},orderBy:{transferDate:'desc'},skip:(page-1)*pageSize,take:pageSize}),this.db.walletTransfer.count({where})]);return{items:items.map(x=>this.out(x)),page,pageSize,total}}async get(uid:string,id:string){const t=await this.db.walletTransfer.findFirst({where:{id,userId:uid,deletedAt:null},include:{sourceWallet:{select:{id:true,name:true}},destinationWallet:{select:{id:true,name:true}}}});if(!t)throw new NotFoundException('NOT_FOUND');return this.out(t)}async create(uid:string,b:TransferCreateDto){await this.wallets(uid,b.sourceWalletId,b.destinationWalletId);const t=await this.db.walletTransfer.create({data:{userId:uid,sourceWalletId:b.sourceWalletId,destinationWalletId:b.destinationWalletId,amount:amount(b.amount),transferDate:dt(b.transferDate),note:b.note},include:{sourceWallet:{select:{id:true,name:true}},destinationWallet:{select:{id:true,name:true}}}});return this.out(t)}async update(uid:string,id:string,b:TransferUpdateDto){const old=await this.db.walletTransfer.findFirst({where:{id,userId:uid,deletedAt:null}});if(!old)throw new NotFoundException('NOT_FOUND');const s=b.sourceWalletId??old.sourceWalletId,d=b.destinationWalletId??old.destinationWalletId;await this.wallets(uid,s,d);const t=await this.db.walletTransfer.update({where:{id},data:{...(b.sourceWalletId?{sourceWallet:{connect:{id:b.sourceWalletId}}}:{}),...(b.destinationWalletId?{destinationWallet:{connect:{id:b.destinationWalletId}}}:{}),...(b.amount?{amount:amount(b.amount)}:{}),...(b.transferDate?{transferDate:dt(b.transferDate)}:{}),...(b.note!==undefined?{note:b.note}:{})},include:{sourceWallet:{select:{id:true,name:true}},destinationWallet:{select:{id:true,name:true}}}});return this.out(t)}async remove(uid:string,id:string){const r=await this.db.walletTransfer.updateMany({where:{id,userId:uid,deletedAt:null},data:{deletedAt:new Date()}});if(!r.count)throw new NotFoundException('NOT_FOUND')}}
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from './prisma.service.js';
+import { ensureSameRequest, isUniqueConstraintError, requestHash } from './idempotency.js';
+import { TransferCreateDto, TransferUpdateDto } from './transfers.dto.js';
+
+const transferDate = (value: string) => {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+    throw new BadRequestException('INVALID_DATE');
+  }
+  return parsed;
+};
+
+const amountValue = (value: string) => {
+  const amount = new Prisma.Decimal(value);
+  if (!amount.gt(0) || amount.decimalPlaces() > 2 || amount.precision(true) > 19) {
+    throw new BadRequestException('INVALID_AMOUNT');
+  }
+  return amount;
+};
+
+const transferInclude = {
+  sourceWallet: { select: { id: true, name: true } },
+  destinationWallet: { select: { id: true, name: true } },
+} satisfies Prisma.WalletTransferInclude;
+
+type TransferWithWallets = Prisma.WalletTransferGetPayload<{ include: typeof transferInclude }>;
+
+const output = (transfer: TransferWithWallets) => {
+  const { idempotencyKey: _idempotencyKey, idempotencyRequestHash: _requestHash, ...publicFields } = transfer;
+  return {
+    ...publicFields,
+    amount: transfer.amount.toFixed(2),
+    transferDate: transfer.transferDate.toISOString().slice(0, 10),
+  };
+};
+
+@Injectable()
+export class TransfersService {
+  constructor(@Inject(PrismaService) private readonly db: PrismaService) {}
+
+  private async wallets(uid: string, sourceId: string, destinationId: string) {
+    if (sourceId === destinationId) throw new BadRequestException('TRANSFER_SAME_WALLET');
+    const wallets = await this.db.wallet.findMany({
+      where: { id: { in: [sourceId, destinationId] }, userId: uid, archivedAt: null },
+    });
+    if (wallets.length !== 2) throw new NotFoundException('NOT_FOUND');
+  }
+
+  async list(uid: string, query: { month?: string; walletId?: string; page?: string; pageSize?: string }) {
+    let from: Date | undefined;
+    let to: Date | undefined;
+    if (query.month) {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(query.month)) throw new BadRequestException('INVALID_DATE');
+      from = transferDate(`${query.month}-01`);
+      const next = new Date(from);
+      next.setUTCMonth(next.getUTCMonth() + 1);
+      to = new Date(next.getTime() - 1);
+    }
+    const page = Math.max(1, Number(query.page ?? 1) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number(query.pageSize ?? 20) || 20));
+    const where: Prisma.WalletTransferWhereInput = {
+      userId: uid,
+      deletedAt: null,
+      ...(query.walletId ? { OR: [{ sourceWalletId: query.walletId }, { destinationWalletId: query.walletId }] } : {}),
+      ...((from || to) ? { transferDate: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.db.walletTransfer.findMany({
+        where,
+        include: transferInclude,
+        orderBy: { transferDate: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.db.walletTransfer.count({ where }),
+    ]);
+    return { items: items.map(output), page, pageSize, total };
+  }
+
+  async get(uid: string, id: string) {
+    const transfer = await this.db.walletTransfer.findFirst({
+      where: { id, userId: uid, deletedAt: null },
+      include: transferInclude,
+    });
+    if (!transfer) throw new NotFoundException('NOT_FOUND');
+    return output(transfer);
+  }
+
+  async create(uid: string, body: TransferCreateDto, idempotencyKey?: string) {
+    const amount = amountValue(body.amount);
+    const date = transferDate(body.transferDate);
+    const hash = requestHash({
+      sourceWalletId: body.sourceWalletId,
+      destinationWalletId: body.destinationWalletId,
+      amount: amount.toFixed(2),
+      transferDate: date.toISOString().slice(0, 10),
+      note: body.note ?? null,
+    });
+    const findRequest = () => this.db.walletTransfer.findUnique({
+      where: { userId_idempotencyKey: { userId: uid, idempotencyKey: idempotencyKey! } },
+      include: transferInclude,
+    });
+    if (idempotencyKey) {
+      const existing = await findRequest();
+      if (existing) {
+        ensureSameRequest(existing.idempotencyRequestHash, hash);
+        return output(existing);
+      }
+    }
+
+    await this.wallets(uid, body.sourceWalletId, body.destinationWalletId);
+    try {
+      const transfer = await this.db.walletTransfer.create({
+        data: {
+          userId: uid,
+          sourceWalletId: body.sourceWalletId,
+          destinationWalletId: body.destinationWalletId,
+          amount,
+          transferDate: date,
+          note: body.note,
+          idempotencyKey: idempotencyKey ?? null,
+          idempotencyRequestHash: idempotencyKey ? hash : null,
+        },
+        include: transferInclude,
+      });
+      return output(transfer);
+    } catch (error) {
+      if (!idempotencyKey || !isUniqueConstraintError(error)) throw error;
+      const existing = await findRequest();
+      if (!existing) throw error;
+      ensureSameRequest(existing.idempotencyRequestHash, hash);
+      return output(existing);
+    }
+  }
+
+  async update(uid: string, id: string, body: TransferUpdateDto) {
+    const old = await this.db.walletTransfer.findFirst({ where: { id, userId: uid, deletedAt: null } });
+    if (!old) throw new NotFoundException('NOT_FOUND');
+    const sourceWalletId = body.sourceWalletId ?? old.sourceWalletId;
+    const destinationWalletId = body.destinationWalletId ?? old.destinationWalletId;
+    await this.wallets(uid, sourceWalletId, destinationWalletId);
+    const transfer = await this.db.walletTransfer.update({
+      where: { id },
+      data: {
+        ...(body.sourceWalletId ? { sourceWallet: { connect: { id: body.sourceWalletId } } } : {}),
+        ...(body.destinationWalletId ? { destinationWallet: { connect: { id: body.destinationWalletId } } } : {}),
+        ...(body.amount ? { amount: amountValue(body.amount) } : {}),
+        ...(body.transferDate ? { transferDate: transferDate(body.transferDate) } : {}),
+        ...(body.note !== undefined ? { note: body.note } : {}),
+      },
+      include: transferInclude,
+    });
+    return output(transfer);
+  }
+
+  async remove(uid: string, id: string) {
+    const result = await this.db.walletTransfer.updateMany({
+      where: { id, userId: uid, deletedAt: null },
+      data: { deletedAt: new Date() },
+    });
+    if (!result.count) throw new NotFoundException('NOT_FOUND');
+  }
+}

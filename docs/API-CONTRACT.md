@@ -30,11 +30,11 @@ Wallet list rows additionally return `totalIncome`, `totalExpense`, `incomingTra
 
 `GET /transactions` query: `month=YYYY-MM` or `from/to=YYYY-MM-DD`, `type`, `categoryId`, `walletId`, `page` (default 1), `pageSize` (default 20, max 100), and optional `sort` (`transactionDate:asc|desc`). Returns `{items:[{id,type,amount,wallet,category,transactionDate,note,createdAt}],page,pageSize,total}`.
 
-`GET /transactions/:id` returns `200 {transaction}`. `POST /transactions` body `{type,amount,walletId,categoryId,transactionDate,note?}`. `PATCH` accepts these fields optionally; `DELETE` soft-deletes and returns `204`. Amount must be positive; type must match the category; wallet/category must be owned and active. Date changes recalculate both affected months. Create returns `201`, update `200`.
+`GET /transactions/:id` returns `200 {transaction}`. `POST /transactions` body `{type,amount,walletId,categoryId,transactionDate,note?}` and requires a UUID `Idempotency-Key` header. Repeating the same key and payload returns the original transaction (`201`) without changing balances again; reusing a key with a different payload returns `409 IDEMPOTENCY_KEY_REUSED`. `PATCH` accepts these fields optionally; `DELETE` soft-deletes and returns `204`. Amount must be positive; type must match the category; wallet/category must be owned and active. Date changes recalculate both affected months. Update returns `200`.
 
 ### Wallet transfers
 
-`GET /transfers` supports `month`, `walletId`, `page` and `pageSize` and returns `{items,page,pageSize,total}`. `GET /transfers/:id` returns one owned, non-deleted transfer. `POST /transfers` body is `{sourceWalletId,destinationWalletId,amount,transferDate,note?}`; `PATCH` accepts the same fields optionally and `DELETE` soft-deletes with `204`. Transfers require two distinct active wallets owned by the current user, use Decimal strings, and are wallet movements only: they are excluded from income, expense and budget aggregates.
+`GET /transfers` supports `month`, `walletId`, `page` and `pageSize` and returns `{items,page,pageSize,total}`. `GET /transfers/:id` returns one owned, non-deleted transfer. `POST /transfers` body is `{sourceWalletId,destinationWalletId,amount,transferDate,note?}` and requires a UUID `Idempotency-Key` header with the same replay behavior as transaction creation. `PATCH` accepts the same fields optionally and `DELETE` soft-deletes with `204`. Transfers require two distinct active wallets owned by the current user, use Decimal strings, and are wallet movements only: they are excluded from income, expense and budget aggregates.
 
 ### Monthly plans
 
@@ -47,3 +47,7 @@ Wallet list rows additionally return `totalIncome`, `totalExpense`, `incomingTra
 `GET /dashboard?month=YYYY-MM` returns derived decimal-string totals (`plannedIncome`, `actualIncome`, `plannedAvailableMoney`, `actualAvailableMoney`, `actualExpense`, `remainingCashFlow`, `totalExpenseAllocated`, `plannedSaving`, `totalAllocated`, `unallocatedAmount`), `budgets`, `overspending`, `unbudgetedExpenses`, `recentTransactions`, `chart` and `walletBalances`. It is valid without a plan, wallet or transaction. `GET /reports/monthly?month=YYYY-MM` returns the same derived monthly analysis. `GET /reports/monthly-comparison?month=YYYY-MM` returns current/previous expense strings, `difference`, `differencePercentage`, `comparisonStatus` (`NEW_SPENDING`, `NO_SPENDING` or `COMPARED`) and the union of category rows with `isNew`/`isNoLongerUsed`. Zero previous values never divide by zero. Derived metrics are computed from non-deleted transactions using `transactionDate`.
 
 These endpoints return `200`; invalid month/filter is `400`, missing owned resources are `404`/`403` per the error policy.
+
+### Financial map
+
+`GET /financial-map?month=YYYY-MM` returns projected expense, planned available money, recorded remaining cash flow, `hasPlan`, the count of recorded income/expense transactions and wallet totals. A forecast is not labeled safe unless a plan, positive planned available money and at least one recorded income/expense transaction exist. `POST /financial-map/simulate` is a read-only calculation and does not create a financial record.

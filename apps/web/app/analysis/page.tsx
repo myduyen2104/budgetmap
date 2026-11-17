@@ -208,9 +208,14 @@ export default function Analysis() {
   const diffNegative = signedDifference.startsWith("-") && !/^-0(?:\.00)?$/.test(signedDifference);
   const comparisonMonthA = comparison ? monthLabel(comparison.monthA.month) : monthLabel(monthA);
   const comparisonMonthB = comparison ? monthLabel(comparison.monthB.month) : monthLabel(monthB);
+  const hasSpendingRecordsInBothPeriods = Boolean(comparison && comparison.transactionCountA > 0 && comparison.transactionCountB > 0);
   const isRefreshing = Object.values(loading).some(Boolean) && Boolean(comparison || trend.length || heatmap || distribution);
   const differenceLabel = !comparison?.comparable
     ? "Một kỳ chưa bắt đầu; chưa có dữ liệu thực tế để so sánh."
+    : !hasSpendingRecordsInBothPeriods
+      ? comparison.transactionCountA === 0 && comparison.transactionCountB === 0
+        ? "Chưa có khoản chi được ghi nhận trong hai kỳ; chưa đủ dữ liệu để so sánh."
+        : `Chưa có khoản chi được ghi nhận ở kỳ ${comparison.transactionCountA === 0 ? comparisonMonthA : comparisonMonthB}; chưa đủ dữ liệu để kết luận xu hướng.`
     : diffPositive
       ? `Kỳ ${comparisonMonthA} chi nhiều hơn kỳ ${comparisonMonthB}: ${absMoney(signedDifference)} (${percentText(comparison.differencePercentage)}).`
       : diffNegative
@@ -253,19 +258,19 @@ export default function Analysis() {
               <article><span>{comparisonMonthB} · {comparison.monthB.label}</span><strong>{formatAnalyticsMoney(comparison.previousExpense)}</strong><small>{comparison.transactionCountB} khoản chi</small></article>
             </div>
             <p className="analytics-difference-copy" aria-live="polite">
-              {comparison.comparable && (diffPositive || diffNegative) ? <>
+              {comparison.comparable && hasSpendingRecordsInBothPeriods && (diffPositive || diffNegative) ? <>
                 Kỳ {comparisonMonthA} chi {diffPositive ? "nhiều" : "ít"} hơn kỳ {comparisonMonthB}: <strong className={diffPositive ? "is-increase" : "is-decrease"}>{absMoney(signedDifference)} ({percentText(comparison.differencePercentage)})</strong>.
               </> : differenceLabel}
             </p>
             {comparison.differencePercentage === null && comparison.comparable && comparison.direction !== "EQUAL" && <p className="muted">Kỳ đối chiếu bằng 0; phần trăm thay đổi không xác định.</p>}
             <p className="analytics-neutral-note">Chênh lệch là thông tin về số liệu ghi nhận, không tự kết luận rằng tăng hoặc giảm là tốt hay xấu.</p>
-            {(comparison.topIncreasing.length > 0 || comparison.topDecreasing.length > 0) && <div className="analytics-movers-grid">
+            {hasSpendingRecordsInBothPeriods && (comparison.topIncreasing.length > 0 || comparison.topDecreasing.length > 0) && <div className="analytics-movers-grid">
               <section><h3>Danh mục tăng nhiều nhất</h3>{comparison.topIncreasing.length ? comparison.topIncreasing.map((item) => <button type="button" className="button-secondary analytics-mover-row" key={item.categoryId} onClick={() => openCategoryComparison(item)}><span>{item.category}{item.archived ? " · đã lưu trữ" : ""}</span><strong className={differenceTone(item.difference)}>{signedMoney(item.difference)}</strong>{comparison.contributionMeaningful && item.contributionPercentage !== null && <small>{item.contributionPercentage}% mức chênh lệch tổng</small>}</button>) : <p className="muted">Không có danh mục tăng.</p>}</section>
               <section><h3>Danh mục giảm nhiều nhất</h3>{comparison.topDecreasing.length ? comparison.topDecreasing.map((item) => <button type="button" className="button-secondary analytics-mover-row" key={item.categoryId} onClick={() => openCategoryComparison(item)}><span>{item.category}{item.archived ? " · đã lưu trữ" : ""}</span><strong className={differenceTone(item.difference)}>{signedMoney(item.difference)}</strong>{comparison.contributionMeaningful && item.contributionPercentage !== null && <small>{item.contributionPercentage}% mức chênh lệch tổng</small>}</button>) : <p className="muted">Không có danh mục giảm.</p>}</section>
             </div>}
             <section className="analytics-category-comparison" aria-labelledby="analytics-category-title">
               <div className="section-heading"><div><h3 id="analytics-category-title">Chi tiết theo danh mục</h3><p className="muted">Chọn một danh mục để xem giao dịch ở cả hai kỳ.</p></div><span>{comparison.categories.length} danh mục</span></div>
-              {comparison.categories.length === 0 ? <EmptyState title="Chưa có khoản chi để so sánh" description="Khi có giao dịch chi được ghi nhận ở một trong hai kỳ, danh mục sẽ xuất hiện tại đây." /> : <div className="analytics-category-list">
+              {!hasSpendingRecordsInBothPeriods ? <EmptyState title="Chưa đủ dữ liệu để so sánh danh mục" description="Cần có khoản chi được ghi nhận ở cả hai kỳ để xác định danh mục tăng hoặc giảm." /> : comparison.categories.length === 0 ? <EmptyState title="Chưa có khoản chi để so sánh" description="Khi có giao dịch chi được ghi nhận ở một trong hai kỳ, danh mục sẽ xuất hiện tại đây." /> : <div className="analytics-category-list">
                 {comparison.categories.map((item) => <button type="button" className="button-secondary analytics-category-row" key={item.categoryId} onClick={() => openCategoryComparison(item)}>
                   <span className="analytics-category-name"><CategoryBadge category={{ name: item.category, type: "EXPENSE", icon: item.icon, color: item.color }} compact />{item.archived && <small>Đã lưu trữ</small>}</span>
                   <span><small>{comparisonMonthA}</small><strong>{formatAnalyticsMoney(item.expenseA)}</strong></span>

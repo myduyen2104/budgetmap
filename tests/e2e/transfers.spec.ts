@@ -22,6 +22,8 @@ test('transfer lifecycle, wallet summaries and session isolation',async({page})=
     const saved=page.waitForResponse(r=>new URL(r.url()).pathname.replace(/\/+$/, '').endsWith('/transactions') && r.request().method()==='POST');
     await page.getByRole('button',{name:'Lưu giao dịch',exact:true}).click();const response=await saved;expect(response.status()).toBe(201);
     const body=response.request().postDataJSON();expect(body).not.toHaveProperty('sourceWalletId');expect(body).not.toHaveProperty('destinationWalletId');expect(body).toHaveProperty('categoryId');
+    const key=response.request().headers()['idempotency-key'];if (!key) throw new Error('Transaction create omitted Idempotency-Key.');expect(key).toMatch(/^[0-9a-f-]{36}$/i);
+    const repeated=await page.request.post(apiURL+'/transactions',{headers:{'Idempotency-Key':key},data:body});expect(repeated.status()).toBe(201);expect((await repeated.json()).id).toBe((await response.json()).id);
   }
   await openTransfer(page);
   await expect(page.getByLabel('Ví nguồn',{exact:true}).locator(`option[value="${archived}"]`)).toHaveCount(0);
@@ -30,6 +32,8 @@ test('transfer lifecycle, wallet summaries and session isolation',async({page})=
   await page.getByRole('button',{name:'Chuyển tiền',exact:true}).click();const response=await created;expect(response.status()).toBe(201);
   expect(response.request().postDataJSON()).not.toHaveProperty('categoryId');expect(response.request().postDataJSON()).not.toHaveProperty('walletId');
   const transfer:{id:string;amount:string}=await response.json();expect(transfer.amount).toBe('1250000.50');
+  const idempotencyKey=response.request().headers()['idempotency-key'];if (!idempotencyKey) throw new Error('Transfer create omitted Idempotency-Key.');expect(idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i);
+  const repeatedTransfer=await page.request.post(apiURL+'/transfers',{headers:{'Idempotency-Key':idempotencyKey},data:response.request().postDataJSON()});expect(repeatedTransfer.status()).toBe(201);expect((await repeatedTransfer.json()).id).toBe(transfer.id);
   const history=page.getByRole('region',{name:'Lịch sử chuyển tiền'});
   await expect(history.getByText('Ví nguồn QA → Ví nhận QA')).toBeVisible();await expect(page.getByRole('status')).toContainText('Đã chuyển tiền');await expectNoOverflow(page);
   const expandFilters=page.getByRole('button',{name:'Mở bộ lọc khác',exact:true});if(await expandFilters.isVisible()) await expandFilters.click();
@@ -78,4 +82,59 @@ test('transfer lifecycle, wallet summaries and session isolation',async({page})=
   const menu=page.getByRole('button',{name:'Mở menu',exact:true});if(await menu.isVisible()) await menu.click();
   await page.getByRole('button',{name:/Đăng xuất/}).click();await expect(page).toHaveURL(/\/login\/?$/);expect((await page.request.get(apiURL+'/wallets')).status()).toBe(401);
   expect(errors).toEqual([]);
+});
+
+test('transaction retry after a lost response reuses its idempotency key',async({page})=>{
+  await loginThroughUI(page);
+  const walletId=await createWalletUI(page,'Retry wallet','0.00');
+  const walletsResponse=await page.request.get(apiURL+'/wallets');
+  const walletName=((await walletsResponse.json()) as {items:{id:string;name:string}[]}).items.find(wallet=>wallet.id===walletId)?.name;
+  const categoriesResponse=await page.request.get(apiURL+'/categories');
+  const categories=((await categoriesResponse.json()) as {items:{id:string;name:string;type:string}[]}).items;
+  const category=categories.find(item=>item.type==='EXPENSE');
+  if(!walletName||!category) throw new Error('Retry test references are missing.');
+
+  await page.goto('/transactions');
+  await page.getByRole('button',{name:/Thêm giao dịch/}).click();
+  await selectCustomOption(page,'Loại giao dịch','Chi tiêu');
+  await page.getByLabel('Số tiền',{exact:true}).fill('1234.56');
+  await selectCustomOption(page,'Ví',walletName);
+  const form=page.getByRole('form',{name:'Form giao dịch'});
+  await form.getByLabel('Danh mục',{exact:true}).click();
+  await form.getByRole('option',{name:category.name,exact:true}).click();
+  await form.getByLabel('Ngày',{exact:true}).fill('2026-11-17');
+  await form.getByLabel('Ghi chú',{exact:true}).fill('Retry after lost response');
+
+  let firstKey='';
+  let secondKey='';
+  let createAttempts=0;
+  await page.route('**/api/transactions',async route=>{
+    if(route.request().method()!=='POST') return route.continue();
+    const key=route.request().headers()['idempotency-key']??'';
+    createAttempts+=1;
+    if(createAttempts===1){
+      firstKey=key;
+      const committedResponse=await route.fetch();
+      expect(committedResponse.status()).toBe(201);
+      await committedResponse.dispose();
+      return route.abort('failed');
+    }
+    secondKey=key;
+    return route.continue();
+  });
+  await form.getByRole('button',{name:'Lưu giao dịch',exact:true}).click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  await expect(form.getByLabel('Số tiền',{exact:true})).toHaveValue('1.234,56');
+  await form.getByRole('button',{name:'Lưu giao dịch',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Đã thêm giao dịch.');
+  expect(firstKey).toMatch(/^[0-9a-f-]{36}$/i);
+  expect(secondKey).toBe(firstKey);
+  const transactions=await page.request.get(apiURL+'/transactions');
+  expect(transactions.status()).toBe(200);
+  const transactionData=await transactions.json() as {items:{amount:string;note:string}[];total:number};
+  expect(transactionData.total).toBe(1);
+  expect(transactionData.items[0]).toMatchObject({amount:'1234.56',note:'Retry after lost response'});
+  const finalWallets=await page.request.get(apiURL+'/wallets');
+  const wallet=(((await finalWallets.json()) as {items:{id:string;currentBalance:string}[]}).items).find(item=>item.id===walletId);
+  expect(wallet?.currentBalance).toBe('-1234.56');
 });

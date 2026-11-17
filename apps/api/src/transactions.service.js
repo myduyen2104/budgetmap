@@ -16,34 +16,171 @@ exports.TransactionsService = void 0;
 const common_1 = require("@nestjs/common");
 const client_1 = require("@prisma/client");
 const prisma_service_js_1 = require("./prisma.service.js");
-const date = (v) => { const d = new Date(`${v}T00:00:00.000Z`); if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v)
-    throw new common_1.BadRequestException('INVALID_DATE'); return d; };
-const money = (v) => { const d = new client_1.Prisma.Decimal(v); if (!d.gt(0) || d.decimalPlaces() > 2 || d.precision(true) > 19)
-    throw new common_1.BadRequestException('INVALID_AMOUNT'); return d; };
-const output = (t) => ({ ...t, amount: t.amount.toFixed(2), transactionDate: t.transactionDate.toISOString().slice(0, 10) });
+const idempotency_js_1 = require("./idempotency.js");
+const date = (value) => {
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+        throw new common_1.BadRequestException('INVALID_DATE');
+    }
+    return parsed;
+};
+const money = (value) => {
+    const amount = new client_1.Prisma.Decimal(value);
+    if (!amount.gt(0) || amount.decimalPlaces() > 2 || amount.precision(true) > 19) {
+        throw new common_1.BadRequestException('INVALID_AMOUNT');
+    }
+    return amount;
+};
+const transactionInclude = {
+    wallet: { select: { id: true, name: true } },
+    category: { select: { id: true, name: true, type: true } },
+};
+const output = (transaction) => {
+    const { idempotencyKey: _idempotencyKey, idempotencyRequestHash: _requestHash, ...publicFields } = transaction;
+    return {
+        ...publicFields,
+        amount: transaction.amount.toFixed(2),
+        transactionDate: transaction.transactionDate.toISOString().slice(0, 10),
+    };
+};
 let TransactionsService = class TransactionsService {
     constructor(db) {
         this.db = db;
     }
-    async refs(uid, walletId, categoryId, type) { const [w, c] = await Promise.all([this.db.wallet.findFirst({ where: { id: walletId, userId: uid, archivedAt: null } }), this.db.category.findFirst({ where: { id: categoryId, userId: uid, archivedAt: null } })]); if (!w || !c)
-        throw new common_1.NotFoundException('NOT_FOUND'); if (c.type !== type)
-        throw new common_1.BadRequestException('CATEGORY_TYPE_MISMATCH'); return { wallet: w, category: c }; }
-    async list(uid, f) { let from = f.fromDate ? date(f.fromDate) : undefined; let to = f.toDate ? date(f.toDate) : undefined; if (f.month) {
-        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.month))
-            throw new common_1.BadRequestException('INVALID_DATE');
-        from = date(`${f.month}-01`);
-        const n = new Date(from);
-        n.setUTCMonth(n.getUTCMonth() + 1);
-        to = new Date(n.getTime() - 1);
-    } const page = Math.max(1, Number(f.page ?? 1) || 1), pageSize = Math.min(100, Math.max(1, Number(f.pageSize ?? 20) || 20)); const where = { userId: uid, deletedAt: null, ...(f.type ? { type: f.type } : {}), ...(f.categoryId ? { categoryId: f.categoryId } : {}), ...(f.walletId ? { walletId: f.walletId } : {}), ...((from || to) ? { transactionDate: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}) }; const [rows, total] = await Promise.all([this.db.transaction.findMany({ where, include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, type: true } } }, orderBy: [{ transactionDate: f.sort === 'transactionDate:asc' ? 'asc' : 'desc' }, { createdAt: 'desc' }], skip: (page - 1) * pageSize, take: pageSize }), this.db.transaction.count({ where })]); return { items: rows.map(output), page, pageSize, total }; }
-    async get(uid, id) { const t = await this.db.transaction.findFirst({ where: { id, userId: uid, deletedAt: null }, include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, type: true } } } }); if (!t)
-        throw new common_1.NotFoundException('NOT_FOUND'); return output(t); }
-    async create(uid, b) { const amount = money(b.amount), transactionDate = date(b.transactionDate), type = b.type; await this.refs(uid, b.walletId, b.categoryId, type); const t = await this.db.transaction.create({ data: { userId: uid, type, amount, walletId: b.walletId, categoryId: b.categoryId, transactionDate, note: b.note }, include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, type: true } } } }); return output(t); }
-    async update(uid, id, b) { const old = await this.db.transaction.findFirst({ where: { id, userId: uid, deletedAt: null } }); if (!old)
-        throw new common_1.NotFoundException('NOT_FOUND'); const type = (b.type ?? old.type), walletId = b.walletId ?? old.walletId, categoryId = b.categoryId ?? old.categoryId; if (b.walletId || b.categoryId || b.type)
-        await this.refs(uid, walletId, categoryId, type); const data = { ...(b.amount ? { amount: money(b.amount) } : {}), ...(b.type ? { type: b.type } : {}), ...(b.walletId ? { wallet: { connect: { id: b.walletId } } } : {}), ...(b.categoryId ? { category: { connect: { id: b.categoryId } } } : {}), ...(b.transactionDate ? { transactionDate: date(b.transactionDate) } : {}), ...(b.note !== undefined ? { note: b.note } : {}) }; const t = await this.db.transaction.update({ where: { id }, data, include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, type: true } } } }); return output(t); }
-    async remove(uid, id) { const r = await this.db.transaction.updateMany({ where: { id, userId: uid, deletedAt: null }, data: { deletedAt: new Date() } }); if (!r.count)
-        throw new common_1.NotFoundException('NOT_FOUND'); }
+    async refs(uid, walletId, categoryId, type) {
+        const [wallet, category] = await Promise.all([
+            this.db.wallet.findFirst({ where: { id: walletId, userId: uid, archivedAt: null } }),
+            this.db.category.findFirst({ where: { id: categoryId, userId: uid, archivedAt: null } }),
+        ]);
+        if (!wallet || !category)
+            throw new common_1.NotFoundException('NOT_FOUND');
+        if (category.type !== type)
+            throw new common_1.BadRequestException('CATEGORY_TYPE_MISMATCH');
+    }
+    async list(uid, filters) {
+        let from = filters.fromDate ? date(filters.fromDate) : undefined;
+        let to = filters.toDate ? date(filters.toDate) : undefined;
+        if (filters.month) {
+            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(filters.month))
+                throw new common_1.BadRequestException('INVALID_DATE');
+            from = date(`${filters.month}-01`);
+            const next = new Date(from);
+            next.setUTCMonth(next.getUTCMonth() + 1);
+            to = new Date(next.getTime() - 1);
+        }
+        const page = Math.max(1, Number(filters.page ?? 1) || 1);
+        const pageSize = Math.min(100, Math.max(1, Number(filters.pageSize ?? 20) || 20));
+        const where = {
+            userId: uid,
+            deletedAt: null,
+            ...(filters.type ? { type: filters.type } : {}),
+            ...(filters.categoryId ? { categoryId: filters.categoryId } : {}),
+            ...(filters.walletId ? { walletId: filters.walletId } : {}),
+            ...((from || to) ? { transactionDate: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
+        };
+        const [rows, total] = await Promise.all([
+            this.db.transaction.findMany({
+                where,
+                include: transactionInclude,
+                orderBy: [
+                    { transactionDate: filters.sort === 'transactionDate:asc' ? 'asc' : 'desc' },
+                    { createdAt: 'desc' },
+                ],
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+            }),
+            this.db.transaction.count({ where }),
+        ]);
+        return { items: rows.map(output), page, pageSize, total };
+    }
+    async get(uid, id) {
+        const transaction = await this.db.transaction.findFirst({
+            where: { id, userId: uid, deletedAt: null },
+            include: transactionInclude,
+        });
+        if (!transaction)
+            throw new common_1.NotFoundException('NOT_FOUND');
+        return output(transaction);
+    }
+    async create(uid, body, idempotencyKey) {
+        const amount = money(body.amount);
+        const transactionDate = date(body.transactionDate);
+        const type = body.type;
+        const hash = (0, idempotency_js_1.requestHash)({
+            type,
+            amount: amount.toFixed(2),
+            walletId: body.walletId,
+            categoryId: body.categoryId,
+            transactionDate: transactionDate.toISOString().slice(0, 10),
+            note: body.note ?? null,
+        });
+        const findRequest = () => this.db.transaction.findUnique({
+            where: { userId_idempotencyKey: { userId: uid, idempotencyKey: idempotencyKey } },
+            include: transactionInclude,
+        });
+        if (idempotencyKey) {
+            const existing = await findRequest();
+            if (existing) {
+                (0, idempotency_js_1.ensureSameRequest)(existing.idempotencyRequestHash, hash);
+                return output(existing);
+            }
+        }
+        await this.refs(uid, body.walletId, body.categoryId, type);
+        try {
+            const transaction = await this.db.transaction.create({
+                data: {
+                    userId: uid,
+                    type,
+                    amount,
+                    walletId: body.walletId,
+                    categoryId: body.categoryId,
+                    transactionDate,
+                    note: body.note,
+                    idempotencyKey: idempotencyKey ?? null,
+                    idempotencyRequestHash: idempotencyKey ? hash : null,
+                },
+                include: transactionInclude,
+            });
+            return output(transaction);
+        }
+        catch (error) {
+            if (!idempotencyKey || !(0, idempotency_js_1.isUniqueConstraintError)(error))
+                throw error;
+            const existing = await findRequest();
+            if (!existing)
+                throw error;
+            (0, idempotency_js_1.ensureSameRequest)(existing.idempotencyRequestHash, hash);
+            return output(existing);
+        }
+    }
+    async update(uid, id, body) {
+        const old = await this.db.transaction.findFirst({ where: { id, userId: uid, deletedAt: null } });
+        if (!old)
+            throw new common_1.NotFoundException('NOT_FOUND');
+        const type = (body.type ?? old.type);
+        const walletId = body.walletId ?? old.walletId;
+        const categoryId = body.categoryId ?? old.categoryId;
+        if (body.walletId || body.categoryId || body.type)
+            await this.refs(uid, walletId, categoryId, type);
+        const data = {
+            ...(body.amount ? { amount: money(body.amount) } : {}),
+            ...(body.type ? { type: body.type } : {}),
+            ...(body.walletId ? { wallet: { connect: { id: body.walletId } } } : {}),
+            ...(body.categoryId ? { category: { connect: { id: body.categoryId } } } : {}),
+            ...(body.transactionDate ? { transactionDate: date(body.transactionDate) } : {}),
+            ...(body.note !== undefined ? { note: body.note } : {}),
+        };
+        const transaction = await this.db.transaction.update({ where: { id }, data, include: transactionInclude });
+        return output(transaction);
+    }
+    async remove(uid, id) {
+        const result = await this.db.transaction.updateMany({
+            where: { id, userId: uid, deletedAt: null },
+            data: { deletedAt: new Date() },
+        });
+        if (!result.count)
+            throw new common_1.NotFoundException('NOT_FOUND');
+    }
 };
 exports.TransactionsService = TransactionsService;
 exports.TransactionsService = TransactionsService = __decorate([

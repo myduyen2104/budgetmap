@@ -58,6 +58,8 @@ export default function Login() {
           <span className="field-control"><span className="input-icon"><UserIcon /></span>
           <input
             aria-label="Tên tài khoản"
+            name="username"
+            autoComplete="username"
             required
             value={e}
             onChange={(x) => setE(x.target.value)}
@@ -70,6 +72,8 @@ export default function Login() {
           <span className="field-control"><span className="input-icon"><LockIcon /></span>
           <input
             aria-label="Mật khẩu"
+            name="password"
+            autoComplete="current-password"
             type={showPassword ? "text" : "password"}
             required
             value={p}

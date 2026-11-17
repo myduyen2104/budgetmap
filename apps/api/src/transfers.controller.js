@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.TransfersController = void 0;
 const common_1 = require("@nestjs/common");
+const class_validator_1 = require("class-validator");
 const auth_service_js_1 = require("./auth.service.js");
 const transfers_service_js_1 = require("./transfers.service.js");
 const transfers_dto_js_1 = require("./transfers.dto.js");
@@ -25,7 +26,8 @@ let TransfersController = class TransfersController {
     uid(r) { return this.auth.fromToken(r.cookies?.budgetmap_session).then(x => x.id); }
     list(r, q) { return this.uid(r).then(id => this.service.list(id, q)); }
     get(r, id) { return this.uid(r).then(uid => this.service.get(uid, id)); }
-    create(r, b) { return this.uid(r).then(uid => this.service.create(uid, b)); }
+    async create(r, b, key) { const uid = await this.uid(r); if (!key || !(0, class_validator_1.isUUID)(key))
+        throw new common_1.BadRequestException('IDEMPOTENCY_KEY_REQUIRED'); return this.service.create(uid, b, key); }
     update(r, id, b) { return this.uid(r).then(uid => this.service.update(uid, id, b)); }
     remove(r, id) { return this.uid(r).then(uid => this.service.remove(uid, id)); }
 };
@@ -50,9 +52,10 @@ __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Headers)('idempotency-key')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, transfers_dto_js_1.TransferCreateDto]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:paramtypes", [Object, transfers_dto_js_1.TransferCreateDto, String]),
+    __metadata("design:returntype", Promise)
 ], TransfersController.prototype, "create", null);
 __decorate([
     (0, common_1.Patch)(':id'),

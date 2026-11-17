@@ -22,7 +22,7 @@ type WrappedReport = {
     incomeTransactionCount: number;
     expenseTransactionCount: number;
     previousExpense: string;
-    expenseDifference: string;
+    expenseDifference: string | null;
     expenseDifferencePercentage: string | null;
     comparisonMode: "same_period" | "full_month";
   };
@@ -55,12 +55,16 @@ const moneyCents = (value: string) => {
   return BigInt(whole || "0") * 100n + BigInt((fraction + "00").slice(0, 2));
 };
 const privateInsight = (report: WrappedReport) => {
+  if (report.period.future) return "Tháng này chưa bắt đầu nên chưa có dữ liệu để so sánh.";
   const change = report.summary.expenseDifference;
+  if (change === null) return "Chưa có kỳ trước làm cơ sở để so sánh.";
   const direction = change.startsWith("-") ? "thấp hơn" : /^0(?:\.00)?$/.test(change) ? "bằng" : "cao hơn";
   return `Chi tiêu ghi nhận ${direction} tháng trước${report.strongestCategoryChange ? `; danh mục thay đổi mạnh nhất là ${report.strongestCategoryChange.category}` : ""}.`;
 };
 const reportInsight = (report: WrappedReport) => {
+  if (report.period.future) return "Tháng này chưa bắt đầu nên chưa có dữ liệu để so sánh.";
   const difference = report.summary.expenseDifference;
+  if (difference === null) return "Chưa có kỳ trước làm cơ sở để so sánh.";
   const higher = !difference.startsWith("-") && !/^0(?:\.00)?$/.test(difference);
   const lower = difference.startsWith("-");
   if (!higher && !lower) return report.summary.previousExpense === "0.00" && report.summary.totalExpense === "0.00" ? "Chưa có chi tiêu kỳ trước để so sánh." : "Tổng chi tiêu ghi nhận bằng kỳ trước.";
@@ -255,9 +259,9 @@ export default function WrappedPage() {
   }, [load, monthReady]);
 
   const shareCardValues = (data: WrappedReport) => ({
-    net: privateMode ? `Dòng tiền ${flowTone(data.summary.netCashFlow)}` : formatAnalyticsMoney(data.summary.netCashFlow),
-    income: privateMode ? "Đã ẩn" : formatAnalyticsMoney(data.summary.totalIncome),
-    expense: privateMode ? "Đã ẩn" : formatAnalyticsMoney(data.summary.totalExpense),
+    net: data.period.future ? "Chưa có dữ liệu" : privateMode ? `Dòng tiền ${flowTone(data.summary.netCashFlow)}` : formatAnalyticsMoney(data.summary.netCashFlow),
+    income: data.period.future ? "Chưa có dữ liệu" : privateMode ? "Đã ẩn" : formatAnalyticsMoney(data.summary.totalIncome),
+    expense: data.period.future ? "Chưa có dữ liệu" : privateMode ? "Đã ẩn" : formatAnalyticsMoney(data.summary.totalExpense),
   });
 
   const exportImage = async (action: "download" | "share") => {
@@ -307,6 +311,18 @@ export default function WrappedPage() {
 
   const data = report;
   const storyTitles = ["Chào mừng", "Tổng quan tài chính", "Danh mục nổi bật", "Ngày đáng nhớ", "Thói quen chi tiêu", "Bạn đã thay đổi thế nào?", "Thành tích tài chính", "Tổng kết và chia sẻ"];
+  const comparison = data ? (() => {
+    if (data.period.future) return { title: "Tháng này chưa bắt đầu", detail: "Chưa có dữ liệu để so sánh với tháng trước." };
+    if (data.summary.expenseDifferencePercentage === null || data.summary.expenseDifference === null) {
+      return { title: "Chưa có cơ sở so sánh", detail: "Chưa có kỳ trước phù hợp để tính tỷ lệ." };
+    }
+    const difference = data.summary.expenseDifference;
+    const title = difference.startsWith("-") ? "Chi ghi nhận thấp hơn" : /^0(?:\.00)?$/.test(difference) ? "Tổng chi bằng nhau" : "Chi ghi nhận cao hơn";
+    const sign = data.summary.expenseDifferencePercentage.startsWith("-") ? "−" : "+";
+    const percentage = data.summary.expenseDifferencePercentage.replace(/^-/, "");
+    const basis = data.period.complete ? "so với toàn bộ tháng trước." : "theo cùng số ngày đã qua.";
+    return { title, detail: `${sign}${percentage}% ${basis}` };
+  })() : null;
 
   return <main className="wrapped-page">
     <PageHeader title="BudgetMap Wrapped" description="Một câu chuyện ngắn từ các giao dịch bạn đã ghi nhận." actions={<a className="button-secondary" href={`/analysis?month=${month}`}>← Về Phân tích</a>} />
@@ -336,7 +352,7 @@ export default function WrappedPage() {
                   <div className="wrapped-stat"><span>Tổng thu đã ghi</span><strong>{formatAnalyticsMoney(data.summary.totalIncome)}</strong><small>{data.summary.incomeTransactionCount} khoản thu · không gồm số dư ví</small></div>
                   <div className="wrapped-stat"><span>Tổng chi đã ghi</span><strong>{formatAnalyticsMoney(data.summary.totalExpense)}</strong><small>{data.summary.expenseTransactionCount} khoản chi</small></div>
                   <div className="wrapped-stat"><span>Chênh lệch thu – chi</span><strong>{formatAnalyticsMoney(data.summary.netCashFlow)}</strong><small>Không đồng nghĩa với tiền tiết kiệm thực tế</small></div>
-                  <div className="wrapped-stat"><span>So với tháng trước</span><strong>{data.summary.expenseDifference.startsWith("-") ? "Chi ghi nhận thấp hơn" : /^0(?:\.00)?$/.test(data.summary.expenseDifference) ? "Tổng chi bằng nhau" : "Chi ghi nhận cao hơn"}</strong><small>{data.summary.expenseDifferencePercentage === null ? "Chưa có kỳ trước làm cơ sở tính tỷ lệ." : `${data.summary.expenseDifferencePercentage.startsWith("-") ? "−" : "+"}${data.summary.expenseDifferencePercentage.replace(/^-/, "")}% theo cùng số ngày khi tháng đang diễn ra.`}</small></div>
+                  <div className="wrapped-stat"><span>So với tháng trước</span><strong>{comparison?.title}</strong><small>{comparison?.detail}</small></div>
                 </div>
               </>}
 
@@ -362,14 +378,14 @@ export default function WrappedPage() {
               {step === 5 && <>
                 <p className="wrapped-story-kicker">BẠN ĐÃ THAY ĐỔI THẾ NÀO?</p><h2 id="wrapped-story-title">Một góc nhìn từ tháng trước</h2>
                 <p>{reportInsight(data)}</p>
-                {data.strongestCategoryChange ? <div className="wrapped-stat"><span>Danh mục thay đổi mạnh nhất theo số tiền</span><strong>{data.strongestCategoryChange.category}</strong><small>{data.strongestCategoryChange.direction === "higher" ? "Chi tiêu ghi nhận cao hơn" : data.strongestCategoryChange.direction === "lower" ? "Chi tiêu ghi nhận thấp hơn" : "Không đổi"} · {signedMoney(data.strongestCategoryChange.difference)}</small></div> : <p>Chưa có đủ dữ liệu danh mục để so sánh.</p>}
+                {data.period.future ? <p>Tháng này chưa bắt đầu nên chưa có dữ liệu danh mục để so sánh.</p> : data.strongestCategoryChange ? <div className="wrapped-stat"><span>Danh mục thay đổi mạnh nhất theo số tiền</span><strong>{data.strongestCategoryChange.category}</strong><small>{data.strongestCategoryChange.direction === "higher" ? "Chi tiêu ghi nhận cao hơn" : data.strongestCategoryChange.direction === "lower" ? "Chi tiêu ghi nhận thấp hơn" : "Không đổi"} · {signedMoney(data.strongestCategoryChange.difference)}</small></div> : <p>Chưa có đủ dữ liệu danh mục để so sánh.</p>}
                 <p className="analytics-neutral-note">Mức chi thấp hơn không tự động có nghĩa là tốt hơn; hoàn cảnh và nghĩa vụ tài chính có thể khác nhau.</p>
               </>}
 
               {step === 6 && <>
                 <p className="wrapped-story-kicker">THÀNH TÍCH TÀI CHÍNH</p><h2 id="wrapped-story-title">Các dấu mốc có điều kiện rõ ràng</h2>
                 <div className="wrapped-badge-list">{data.badges.map((badge) => <article className={`wrapped-badge${badge.achieved ? " is-achieved" : ""}`} key={badge.id}>
-                  <span className="wrapped-badge-icon" aria-hidden="true">{badge.achieved ? "✓" : "○"}</span><span className="wrapped-badge-copy"><strong>{badge.name}</strong><small>{badge.description} Điều kiện: {badge.condition}</small><small>{badge.progress}</small></span><span className="wrapped-badge-status">{badge.achieved ? "Đã đạt" : "Chưa đạt"}</span>
+                  <span className="wrapped-badge-icon" aria-hidden="true">{badge.achieved ? "✓" : "○"}</span><span className="wrapped-badge-copy"><strong>{badge.name}</strong><small>{badge.description} Điều kiện: {badge.condition}</small><small>{badge.id === "positive-cash-flow" ? formatAnalyticsMoney(badge.progress) : badge.progress}</small></span><span className="wrapped-badge-status">{badge.achieved ? "Đã đạt" : "Chưa đạt"}</span>
                 </article>)}</div>
                 <p className="analytics-neutral-note">Không có badge tiết kiệm vì app chưa ghi nhận khoản tiết kiệm thực tế. Kế hoạch tiết kiệm dự kiến không được xem là tiền đã để dành.</p>
               </>}

@@ -54,6 +54,25 @@ async function main() {
     await db.wallet.update({where:{id:source.id},data:{archivedAt:new Date()}});
     assert.equal((await wallets.list(owner.id)).length,2);
     assert.equal((await wallets.list(owner.id,true)).length,3);
+    const bulkWallet = await db.wallet.create({data:{userId:owner.id,name:'Bulk history',type:'CASH',initialBalance:'0.00'}});
+    await db.transaction.createMany({data:Array.from({length:5000},(_,index)=>({
+      userId:owner.id,
+      walletId:bulkWallet.id,
+      categoryId:exp.id,
+      type:'EXPENSE' as const,
+      amount:'0.01',
+      transactionDate:new Date(Date.UTC(2025,0,(index%31)+1)),
+    }))});
+    const walletReadStarted = performance.now();
+    const bulkSummary = (await wallets.list(owner.id,true)).find(w=>w.id===bulkWallet.id);
+    const walletReadMs = Math.round(performance.now()-walletReadStarted);
+    assert.equal(bulkSummary?.totalExpense,'50.00');
+    assert.equal(bulkSummary?.currentBalance,'-50.00');
+    const dashboardStarted = performance.now();
+    const bulkDashboard = await insights.dashboard(owner.id,'2026-09');
+    const dashboardReadMs = Math.round(performance.now()-dashboardStarted);
+    assert.equal(bulkDashboard.walletBalances.find(w=>w.id===bulkWallet.id)?.balance,'-50.00');
+    console.log(`wallet aggregate benchmark: 5000 historical transactions; wallets=${walletReadMs}ms dashboard=${dashboardReadMs}ms`);
     console.log('integration wallet summary: PASS (shared dashboard/wallet balances, bidirectional transfers, exact cents, soft-delete, isolation, archive)');
   } finally {
     await db.walletTransfer.deleteMany({where:{userId:{in:ids}}});

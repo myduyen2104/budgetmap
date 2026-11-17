@@ -4,6 +4,7 @@ import { PrismaService } from './prisma.service.js';
 import { MonthlyPlansService } from './monthly-plans.service.js';
 import { addMonths, AnalyticsComparisonMode, AnalyticsWindow, businessDate, comparisonWindows, monthWindow, parseMonth } from './analytics-domain.js';
 import { moneyToMinorUnits, minorUnitsToMoney, walletBalance } from '../../../packages/shared/src/finance.js';
+import { walletSummaries } from './wallet-balances.js';
 
 const zero = () => new Prisma.Decimal(0);
 const moneyText = (value: Prisma.Decimal) => value.toFixed(2);
@@ -140,28 +141,11 @@ export class InsightsService {
     } catch (error) {
       if (!(error instanceof NotFoundException)) throw error;
     }
-    const wallets = await this.db.wallet.findMany({
-      where: { userId: uid },
-      include: {
-        transactions: { where: { deletedAt: null }, select: { type: true, amount: true } },
-        outgoingTransfers: { where: { deletedAt: null }, select: { amount: true } },
-        incomingTransfers: { where: { deletedAt: null }, select: { amount: true } },
-      },
-    });
-    const walletBalances = wallets.map((wallet) => {
-      const walletIncome = wallet.transactions.filter((item) => item.type === TransactionType.INCOME).reduce((sum, item) => sum.plus(item.amount), zero());
-      const walletExpense = wallet.transactions.filter((item) => item.type === TransactionType.EXPENSE).reduce((sum, item) => sum.plus(item.amount), zero());
-      const incoming = wallet.incomingTransfers.reduce((sum, item) => sum.plus(item.amount), zero());
-      const outgoing = wallet.outgoingTransfers.reduce((sum, item) => sum.plus(item.amount), zero());
-      const balance = walletBalance(
-        moneyToMinorUnits(wallet.initialBalance.toFixed(2)),
-        moneyToMinorUnits(walletIncome.toFixed(2)),
-        moneyToMinorUnits(walletExpense.toFixed(2)),
-        moneyToMinorUnits(incoming.toFixed(2)),
-        moneyToMinorUnits(outgoing.toFixed(2)),
-      );
-      return { id: wallet.id, name: wallet.name, balance: minorUnitsToMoney(balance) };
-    });
+    const walletBalances = (await walletSummaries(this.db, uid, true)).map((wallet) => ({
+      id: wallet.id,
+      name: wallet.name,
+      balance: wallet.currentBalance,
+    }));
     const budgets = plan?.budgets ?? [];
     const overspending = budgets.filter((budget) => budget.status === 'EXCEEDED' && budget.overspendingAmount !== '0.00');
     const chart = budgets.map((budget) => ({ categoryId: budget.category.id, category: budget.category.name, planned: budget.plannedAmount, actual: budget.actualAmount }));
@@ -549,7 +533,7 @@ export class InsightsService {
       const planned = plannedByCategory.get(item.categoryId);
       return Boolean(planned && item.amount.gt(0) && item.amount.lte(planned));
     });
-    const reducedCategory = categoryChanges.some((item) => item.delta.lt(0) && new Prisma.Decimal(item.previousExpense).gt(0));
+    const reducedCategory = !selected.future && categoryChanges.some((item) => item.delta.lt(0) && new Prisma.Decimal(item.previousExpense).gt(0));
     const badges = [
       { id: 'logged-ten-days', name: 'Ghi chép đều tay', description: 'Bạn đã ghi nhận hoạt động tài chính trong nhiều ngày.', condition: 'Có giao dịch thu hoặc chi ở ít nhất 10 ngày khác nhau.', achieved: activeDays >= 10, progress: `${Math.min(activeDays, 10)}/10 ngày` },
       { id: 'within-budget', name: 'Bám sát ngân sách', description: 'Các khoản chi đã ghi nhận nằm trong các hạn mức đã lập.', condition: 'Có kế hoạch ngân sách và mọi danh mục chi đều không vượt hạn mức.', achieved: allSpendingWithinBudget, progress: hasBudgets ? (allSpendingWithinBudget ? 'Đạt' : 'Có khoản vượt hoặc chưa lập ngân sách') : 'Chưa có kế hoạch ngân sách' },
@@ -569,11 +553,13 @@ export class InsightsService {
     const changes = categoryChangesSorted.map(({ delta: _delta, ...item }) => item);
     const topChange = changes.find((item) => new Prisma.Decimal(item.difference).gt(0)) ?? null;
     const lowerChange = changes.find((item) => new Prisma.Decimal(item.difference).lt(0)) ?? null;
-    const monthlyInsight = totalDifference.gt(0)
-      ? `Chi tiêu ghi nhận cao hơn tháng trước ${moneyText(totalDifference)}${topChange ? `; thay đổi tăng lớn nhất ở ${topChange.category} (${moneyText(new Prisma.Decimal(topChange.difference))}).` : '.'}`
-      : totalDifference.lt(0)
-        ? `Chi tiêu ghi nhận thấp hơn tháng trước ${moneyText(totalDifference.abs())}${lowerChange ? `; mức giảm lớn nhất ở ${lowerChange.category} (${moneyText(new Prisma.Decimal(lowerChange.difference).abs())}).` : '.'}`
-        : previous.expense.eq(0) ? 'Chưa có chi tiêu kỳ trước để so sánh.' : 'Tổng chi tiêu ghi nhận bằng kỳ trước.';
+    const monthlyInsight = selected.future
+      ? 'Tháng này chưa bắt đầu nên chưa có dữ liệu để so sánh.'
+      : totalDifference.gt(0)
+        ? `Chi tiêu ghi nhận cao hơn tháng trước ${moneyText(totalDifference)}${topChange ? `; thay đổi tăng lớn nhất ở ${topChange.category} (${moneyText(new Prisma.Decimal(topChange.difference))}).` : '.'}`
+        : totalDifference.lt(0)
+          ? `Chi tiêu ghi nhận thấp hơn tháng trước ${moneyText(totalDifference.abs())}${lowerChange ? `; mức giảm lớn nhất ở ${lowerChange.category} (${moneyText(new Prisma.Decimal(lowerChange.difference).abs())}).` : '.'}`
+          : previous.expense.eq(0) ? 'Chưa có chi tiêu kỳ trước để so sánh.' : 'Tổng chi tiêu ghi nhận bằng kỳ trước.';
 
     return {
       month,
@@ -587,8 +573,8 @@ export class InsightsService {
         incomeTransactionCount: current.incomeTransactionCount,
         expenseTransactionCount: current.expenseTransactionCount,
         previousExpense: moneyText(previous.expense),
-        expenseDifference: moneyText(totalDifference),
-        expenseDifferencePercentage: percent(totalDifference, previous.expense),
+        expenseDifference: selected.future ? null : moneyText(totalDifference),
+        expenseDifferencePercentage: selected.future ? null : percent(totalDifference, previous.expense),
         comparisonMode: compareMode,
       },
       categories: { top: topCategories, all: changes },
@@ -616,7 +602,7 @@ export class InsightsService {
         weekend: { totalExpense: moneyText(weekendTotal), days: weekendDays, averagePerDay: weekendDays ? moneyText(weekendTotal.div(weekendDays)) : '0.00' },
         weekdays: { totalExpense: moneyText(weekdayTotal), days: weekdayDays, averagePerDay: weekdayDays ? moneyText(weekdayTotal.div(weekdayDays)) : '0.00' },
       },
-      strongestCategoryChange: strongestCategoryChange ? {
+      strongestCategoryChange: !selected.future && strongestCategoryChange ? {
         categoryId: strongestCategoryChange.categoryId,
         category: strongestCategoryChange.category,
         difference: strongestCategoryChange.difference,
@@ -671,11 +657,13 @@ export class InsightsService {
       projectedExpense: moneyText(projected),
       budgetedIncome: moneyText(expected),
       projectedCashFlow: moneyText(expected.minus(projected)),
+      remainingCashFlow: moneyText(data.income.plus(plan?.carryOver ?? zero()).minus(data.expense)),
       walletTotal: moneyText(walletTotal),
       dailyExpensePace: moneyText(daily),
+      hasPlan: plan !== null,
+      transactionCount: transactions.length,
       overspendPercentage: expected.gt(0) ? Number(projected.minus(expected).mul(100).div(expected).toFixed(1)) : null,
       plannedSaving: plan ? moneyText(plan.plannedSaving) : '0.00',
-      savingProgress: moneyText(data.income.minus(data.expense)),
       transactions: transactions.map((item) => ({ id: item.id, type: item.type, amount: moneyText(item.amount), date: dateKey(item.transactionDate), description: item.note, category: item.category.name })),
     };
   }
@@ -688,7 +676,7 @@ export class InsightsService {
     const after = projected.minus(amount);
     const saving = new Prisma.Decimal(data.plannedSaving);
     const pace = new Prisma.Decimal(data.dailyExpensePace);
-    const delay = after.gte(saving) ? 0 : pace.gt(0) ? Math.ceil(saving.minus(after).div(pace).toNumber()) : null;
+    const delay = !saving.gt(0) ? null : after.gte(saving) ? 0 : pace.gt(0) ? Math.ceil(saving.minus(after).div(pace).toNumber()) : null;
     return { purchaseAmount: moneyText(amount), projectedCashBefore: moneyText(projected), projectedCashAfter: moneyText(after), plannedSaving: data.plannedSaving, goalDelayDays: delay };
   }
 }

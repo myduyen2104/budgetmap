@@ -89,6 +89,15 @@
 - Error state: analytics request failure or unavailable comparison window.
 - Data dependency: transactions, wallets and categories; planned amounts remain part of the existing monthly plan view.
 
+## Financial Map
+
+- Purpose: estimate month-end spending from a monthly plan and recorded income/expense activity.
+- Main information: projected expense, planned available money, recorded remaining cash flow, wallet balances and a dated income/expense timeline.
+- Main actions: select month, open the monthly plan, record a transaction and simulate a planned purchase.
+- Empty states distinguish a missing plan, a plan with no recorded income/expense activity, and a plan without positive available money. None is described as financially safe.
+- Error state: map request failure with retry; invalid what-if amount is identified beside its input.
+- Data dependency: monthly plan, non-deleted income/expense transactions and wallet balances. Wallet transfers do not change monthly income or expense.
+
 ## BudgetMap Wrapped
 
 - Purpose: review a month through a short, shareable story.

@@ -12,6 +12,10 @@ Routes: `/login`, `/register`, `/dashboard`, `/transactions`, `/transactions/new
 
 Dashboard shows month selector, planned/actual income, actual expense, remaining cash flow, allocation summary, budget table, overspending alert, one expense-by-category chart and recent transactions. Primary actions are Add income, Add expense and Create plan.
 
+Financial Map distinguishes a missing monthly plan, a plan with no recorded income/expense activity, and a plan with no positive planned available money. It only says spending is within plan when a plan, recorded activity and a positive comparison amount exist. Recorded remaining cash flow is not labeled as savings progress.
+
+Analysis compares category direction only when both periods contain recorded expense transactions. A period with no recorded expense is called out as insufficient data rather than described as a 100% reduction.
+
 Components: AppShell, MonthPicker, SummaryCard, BudgetTable, StatusBadge, TransactionTable, TransactionForm, WalletForm, CategoryForm, PlanForm, AllocationEditor, Chart, EmptyState, ErrorState, LoadingSkeleton and ConfirmModal. Forms validate required fields, positive transaction amount, non-negative plan values, valid date, type compatibility and allocation total. Messages should identify the field in plain Vietnamese.
 
 ## Visual system

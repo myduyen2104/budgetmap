@@ -8,15 +8,19 @@ const routes = [
   { name: "transactions", path: "/transactions" },
   { name: "monthly-plan", path: "/plans/2026/10" },
   { name: "analysis", path: "/analysis" },
+  { name: "financial-map", path: "/financial-map" },
   { name: "wallets", path: "/wallets" },
   { name: "categories", path: "/categories" },
   { name: "settings", path: "/settings" },
   { name: "profile", path: "/profile" },
+  { name: "notifications", path: "/notifications" },
+  { name: "wrapped", path: "/wrapped" },
 ];
 
 const viewports = [
   { width: 320, height: 568, group: "small-mobile" },
   { width: 360, height: 640, group: "small-mobile" },
+  { width: 390, height: 844, group: "mobile" },
   { width: 393, height: 852, group: "mobile" },
   { width: 430, height: 932, group: "large-mobile" },
   { width: 600, height: 960, group: "large-mobile" },
@@ -64,6 +68,7 @@ test("responsive route and viewport audit", async ({ page }, testInfo) => {
       viewport.group === "small-mobile" ||
       viewport.group === "tablet-portrait" ||
       viewport.group === "ipad-pro-landscape" ||
+      viewport.width === 390 ||
       (viewport.group === "desktop" && viewport.width === 1440)
         ? routes
         : routes.filter(({ path: routePath }) => representativeRoutes.has(routePath));
@@ -116,7 +121,7 @@ test("responsive route and viewport audit", async ({ page }, testInfo) => {
         }
       }
 
-      if ([393, 834, 1366, 1440].includes(viewport.width)) {
+      if ([390, 393, 834, 1366, 1440].includes(viewport.width)) {
         await page.screenshot({
           path: path.join(screenshotRoot, `${route.name}-${viewport.width}x${viewport.height}.png`),
           fullPage: true,
@@ -185,7 +190,7 @@ test("responsive route and viewport audit", async ({ page }, testInfo) => {
     }
   }
 
-  for (const viewport of viewports.filter(({ width }) => [393, 834, 1366, 1440].includes(width))) {
+  for (const viewport of viewports.filter(({ width }) => [390, 393, 834, 1366, 1440].includes(width))) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     for (const route of ["/", "/login", "/register"]) {
       await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -206,7 +211,7 @@ test("responsive route and viewport audit", async ({ page }, testInfo) => {
   if (phase === "after") {
     const darkRoot = path.join(screenshotRoot, "dark");
     await mkdir(darkRoot, { recursive: true });
-    for (const viewport of viewports.filter(({ width }) => [393, 834, 1366, 1440].includes(width))) {
+    for (const viewport of viewports.filter(({ width }) => [390, 393, 834, 1366, 1440].includes(width))) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto("/dashboard", { waitUntil: "domcontentloaded" });
       await page.waitForLoadState("networkidle");

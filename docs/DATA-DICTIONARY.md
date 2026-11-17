@@ -10,6 +10,8 @@
 | Transaction | amount | Persisted | Positive Decimal |
 | Transaction | transactionDate | Persisted | Business date used for reporting month |
 | Transaction | createdAt | Persisted | Audit timestamp, never reporting month |
+| Transaction | idempotencyKey, idempotencyRequestHash | Persisted | Optional create-request replay guard; unique per user when present; never included in API output |
+| WalletTransfer | idempotencyKey, idempotencyRequestHash | Persisted | Optional create-request replay guard; unique per user when present; never included in API output |
 | MonthlyPlan | plannedIncome | Persisted | Forecast for the month, Decimal >= 0 |
 | MonthlyPlan | carryOver | Persisted | User-selected prior money, Decimal >= 0 |
 | MonthlyPlan | plannedSaving | Persisted | Planned amount earmarked for saving, Decimal >= 0; not a transaction |

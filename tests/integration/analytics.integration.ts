@@ -3,6 +3,7 @@ import { PrismaService } from '../../apps/api/src/prisma.service.js';
 import { InsightsService } from '../../apps/api/src/insights.service.js';
 import { MonthlyPlansService } from '../../apps/api/src/monthly-plans.service.js';
 import { TransactionsService } from '../../apps/api/src/transactions.service.js';
+import { addMonths, businessDate } from '../../apps/api/src/analytics-domain.js';
 
 async function main() {
   const db = new PrismaService();
@@ -12,10 +13,13 @@ async function main() {
   try {
     const user = await db.user.create({ data: { email: `analytics-${stamp}@test.local`, passwordHash: 'test-only' } });
     const otherUser = await db.user.create({ data: { email: `analytics-other-${stamp}@test.local`, passwordHash: 'test-only' } });
-    users.push(user.id, otherUser.id);
+    const emptyUser = await db.user.create({ data: { email: `analytics-empty-${stamp}@test.local`, passwordHash: 'test-only' } });
+    const noCurrentSpendingUser = await db.user.create({ data: { email: `analytics-no-current-${stamp}@test.local`, passwordHash: 'test-only' } });
+    users.push(user.id, otherUser.id, emptyUser.id, noCurrentSpendingUser.id);
     const wallet = await db.wallet.create({ data: { userId: user.id, name: 'Main', type: 'cash', initialBalance: '100.00' } });
     const secondaryWallet = await db.wallet.create({ data: { userId: user.id, name: 'Bank', type: 'bank', initialBalance: '0.00' } });
     const otherWallet = await db.wallet.create({ data: { userId: otherUser.id, name: 'Other', type: 'cash', initialBalance: '0.00' } });
+    const noCurrentSpendingWallet = await db.wallet.create({ data: { userId: noCurrentSpendingUser.id, name: 'Prior month only', type: 'cash', initialBalance: '0.00' } });
     const incomeCategory = await db.category.create({ data: { userId: user.id, name: 'Salary', type: 'INCOME' } });
     const food = await db.category.create({ data: { userId: user.id, name: 'Food', type: 'EXPENSE', icon: 'fi-rr-utensils', color: '#45a38b' } });
     const shopping = await db.category.create({ data: { userId: user.id, name: 'Shopping', type: 'EXPENSE', icon: 'fi-rr-shopping-bag', color: '#e39b61' } });
@@ -23,6 +27,7 @@ async function main() {
     const travel = await db.category.create({ data: { userId: user.id, name: 'Travel', type: 'EXPENSE' } });
     const housing = await db.category.create({ data: { userId: user.id, name: 'Housing', type: 'EXPENSE' } });
     const otherCategory = await db.category.create({ data: { userId: otherUser.id, name: 'Other expense', type: 'EXPENSE' } });
+    const noCurrentSpendingCategory = await db.category.create({ data: { userId: noCurrentSpendingUser.id, name: 'Prior expense', type: 'EXPENSE' } });
     const plans = new MonthlyPlansService(db);
     const transactions = new TransactionsService(db);
     const insights = new InsightsService(db, plans);
@@ -121,6 +126,40 @@ async function main() {
     assert.equal(wrapped.badges.find((badge) => badge.id === 'within-budget')?.achieved, true);
     assert.equal(wrapped.savings.actualSavingsAvailable, false);
     assert.match(wrapped.insight, /Housing \(2000\.00\)/);
+
+    const completedMap = await insights.financialMap(user.id, '2026-10');
+    assert.equal(completedMap.hasPlan, true);
+    assert.equal(completedMap.transactionCount, 9);
+    assert.equal(completedMap.remainingCashFlow, '-3652.00');
+    assert.equal('savingProgress' in completedMap, false);
+    const emptyMap = await insights.financialMap(emptyUser.id, '2026-10');
+    assert.equal(emptyMap.hasPlan, false);
+    assert.equal(emptyMap.transactionCount, 0);
+    assert.equal(emptyMap.overspendPercentage, null);
+    const currentMonth = businessDate().slice(0, 7);
+    const previousMonth = addMonths(currentMonth, -1);
+    await transactions.create(noCurrentSpendingUser.id, { type: 'EXPENSE', amount: '100.00', walletId: noCurrentSpendingWallet.id, categoryId: noCurrentSpendingCategory.id, transactionDate: `${previousMonth}-01` });
+    const unrecordedCurrentPeriod = await insights.analyticsComparison(noCurrentSpendingUser.id, currentMonth, previousMonth, 'same_period');
+    assert.equal(unrecordedCurrentPeriod.transactionCountA, 0);
+    assert.equal(unrecordedCurrentPeriod.transactionCountB, 1);
+    assert.equal(unrecordedCurrentPeriod.currentExpense, '0.00');
+    assert.equal(unrecordedCurrentPeriod.previousExpense, '100.00');
+    await plans.put(user.id, 2026, 8, { plannedIncome: '0.00', carryOver: '0.00', plannedSaving: '0.00' });
+    const plannedWithoutActivity = await insights.financialMap(user.id, '2026-08');
+    assert.equal(plannedWithoutActivity.hasPlan, true);
+    assert.equal(plannedWithoutActivity.transactionCount, 0);
+    assert.equal(plannedWithoutActivity.overspendPercentage, null);
+    assert.equal((await insights.simulate(user.id, '2026-08', '100.00')).goalDelayDays, null);
+
+    const currentDate = businessDate();
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1.00', walletId: wallet.id, categoryId: shopping.id, transactionDate: currentDate });
+    const futureWrapped = await insights.wrapped(user.id, addMonths(currentDate.slice(0, 7), 1));
+    assert.equal(futureWrapped.period.future, true);
+    assert.equal(futureWrapped.summary.expenseDifference, null);
+    assert.equal(futureWrapped.summary.expenseDifferencePercentage, null);
+    assert.equal(futureWrapped.strongestCategoryChange, null);
+    assert.equal(futureWrapped.badges.find((badge) => badge.id === 'lower-category-spend')?.achieved, false);
+    assert.match(futureWrapped.insight, /chưa có dữ liệu để so sánh/);
 
     const changingExpense = await transactions.create(user.id, { type: 'EXPENSE', amount: '20.00', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-10-03' });
     assert.equal((await insights.wrapped(user.id, '2026-10')).summary.totalExpense, '9672.00');

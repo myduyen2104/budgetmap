@@ -10,7 +10,7 @@ async function scan(page:Page) {
   await expectNoOverflow(page);
 }
 const publicRoutes=['/login','/register'];
-const protectedRoutes=['/dashboard','/transactions','/analysis','/plans/2026/09','/wallets','/categories'];
+const protectedRoutes=['/dashboard','/transactions','/plans/2026/09','/analysis','/financial-map','/wallets','/categories','/settings','/profile','/notifications','/wrapped'];
 for(const route of [...publicRoutes,...protectedRoutes]) test('accessibility '+route,async({page})=>{
   test.setTimeout(90000);
   const serverErrors:string[]=[];
@@ -19,6 +19,14 @@ for(const route of [...publicRoutes,...protectedRoutes]) test('accessibility '+r
   await page.goto(route);await page.waitForLoadState('networkidle');
   expect(new URL(page.url()).pathname).toBe(route);await expect(page).toHaveTitle('BudgetMap');
   expect(serverErrors,'Protected pages must load real data, not a server-error screen').toEqual([]);
+  await scan(page);
+});
+
+test('financial map text retains contrast in dark mode',async({page})=>{
+  await loginThroughUI(page);
+  await page.goto('/financial-map');
+  await page.getByRole('button',{name:'Chuyển sáng tối'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await scan(page);
 });
 

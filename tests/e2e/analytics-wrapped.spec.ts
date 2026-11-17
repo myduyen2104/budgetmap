@@ -27,15 +27,18 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
     const dates = (() => {
       const [year, month, day] = current.split('-').map(Number);
       const previous = new Date(Date.UTC(year, month - 2, 1));
+      const previousPrevious = new Date(Date.UTC(year, month - 3, 1));
       return {
         month: `${year}-${String(month).padStart(2, '0')}`,
         previousMonth: `${previous.getUTCFullYear()}-${String(previous.getUTCMonth() + 1).padStart(2, '0')}`,
+        nextMonth: `${new Date(Date.UTC(year, month, 1)).getUTCFullYear()}-${String(new Date(Date.UTC(year, month, 1)).getUTCMonth() + 1).padStart(2, '0')}`,
         day: String(day).padStart(2, '0'),
         previousDay: String(Math.min(day, new Date(Date.UTC(previous.getUTCFullYear(), previous.getUTCMonth() + 1, 0)).getUTCDate())).padStart(2, '0'),
+        previousPreviousMonth: `${previousPrevious.getUTCFullYear()}-${String(previousPrevious.getUTCMonth() + 1).padStart(2, '0')}`,
       };
     })();
     const request = async (path: string, body?: object) => {
-      const response = await fetch(`/api${path}`, { method: body ? 'POST' : 'GET', credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+      const response = await fetch(`/api${path}`, { method: body ? 'POST' : 'GET', credentials: 'include', headers: body ? { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() } : undefined, body: body ? JSON.stringify(body) : undefined });
       if (!response.ok) throw new Error(`${path}:${response.status}`);
       return response.json();
     };
@@ -49,6 +52,7 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
       { type: 'EXPENSE', amount: '35000.50', walletId: wallet.id, categoryId: expense.id, transactionDate: `${dates.month}-${dates.day}`, note: 'Analytics E2E first expense' },
       { type: 'EXPENSE', amount: '12000.00', walletId: wallet.id, categoryId: expense.id, transactionDate: `${dates.month}-${dates.day}`, note: 'Analytics E2E second expense' },
       { type: 'EXPENSE', amount: '100000.00', walletId: wallet.id, categoryId: expense.id, transactionDate: `${dates.previousMonth}-${dates.previousDay}`, note: 'Analytics E2E prior expense' },
+      { type: 'EXPENSE', amount: '50000.00', walletId: wallet.id, categoryId: expense.id, transactionDate: `${dates.previousPreviousMonth}-05`, note: 'Analytics E2E older expense' },
     ]) await request('/transactions', body);
     return { ...dates, walletId: wallet.id, categoryName: expense.name };
   });
@@ -104,7 +108,13 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.screenshot({ path: '/tmp/budgetmap-analytics-desktop-1440.png', fullPage: true });
   }
-  for (const width of [320, 375, 430]) {
+  await page.goto('/financial-map');
+  await expect(page.getByRole('heading', { name: 'Chưa có kế hoạch ngân sách cho tháng này.' })).toBeVisible();
+  await expect(page.getByText(/đúng nhịp ngân sách/i)).toHaveCount(0);
+  await expect(page.getByText('Dòng tiền đã ghi nhận')).toBeVisible();
+  await page.goto(`/analysis?month=${currentMonth}`);
+
+  for (const width of [320, 360, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.getByRole('heading', { name: 'Phân tích tài chính' })).toBeVisible();
     const overflow = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
@@ -119,12 +129,31 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
   await expect(page).toHaveURL(/\/wrapped\?month=/);
   await expect(page.getByRole('heading', { name: `Tháng ${currentMonth.slice(5)}/${currentMonth.slice(0, 4)} của bạn` })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '1');
-  for (let index = 0; index < 7; index++) await page.getByRole('button', { name: 'Tiếp' }).click();
+  await page.setViewportSize({ width: 360, height: 844 });
+  const expectWrappedFits = async () => {
+    const bounds = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    expect(bounds.document, `Wrapped overflows at ${bounds.viewport}px`).toBeLessThanOrEqual(bounds.viewport + 1);
+  };
+  await expectWrappedFits();
+  await page.getByRole('button', { name: 'Tiếp' }).click();
+  await expect(page.getByText(/theo cùng số ngày đã qua\./)).toBeVisible();
+  await expectWrappedFits();
+  for (let index = 0; index < 6; index++) {
+    await page.getByRole('button', { name: 'Tiếp' }).click();
+    await expectWrappedFits();
+  }
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '8');
   await expect(page.getByRole('radio', { name: 'Ẩn số tiền' })).toBeChecked();
   await expect(page.getByRole('heading', { name: 'Một bản tóm tắt để mang theo' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectWrappedFits();
   const wrappedAccessibility = await new AxeBuilder({ page: page as unknown as AxePage }).analyze();
   expect(wrappedAccessibility.violations, JSON.stringify(wrappedAccessibility.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).slice(0, 4000)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Trước' }).click();
+  const cashFlowBadge = page.locator('.wrapped-badge').filter({ hasText: 'Dòng tiền dương' });
+  await expect(cashFlowBadge.locator('.wrapped-badge-copy small').nth(1)).toHaveText(/^\d{1,3}(?:\.\d{3})*,\d{2}đ$/);
+  await page.getByRole('button', { name: 'Tiếp' }).click();
 
   await page.evaluate(() => {
     const texts: string[] = [];
@@ -167,6 +196,22 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
     return value;
   }, png.toString('base64'));
   expect(dimensions).toEqual({ width: 1200, height: 1600 });
+  await page.evaluate(() => {
+    const navigatorWithShare = navigator as Navigator & { __sharedFiles?: { title?: string; files?: { name: string; type: string; size: number }[] } };
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (data: ShareData) => {
+      navigatorWithShare.__sharedFiles = {
+        title: data.title,
+        files: (data.files ?? []).map((file) => ({ name: file.name, type: file.type, size: file.size })),
+      };
+    } });
+  });
+  await page.getByRole('button', { name: 'Chia sẻ' }).click();
+  await expect(page.locator('.wrapped-export-status')).toContainText('Đã mở bảng chia sẻ của thiết bị.');
+  const sharedFile = await page.evaluate(() => (navigator as Navigator & { __sharedFiles?: { title?: string; files?: { name: string; type: string; size: number }[] } }).__sharedFiles);
+  expect(sharedFile?.files).toHaveLength(1);
+  expect(sharedFile?.files?.[0]).toMatchObject({ name: `budgetmap-wrapped-${currentMonth}.png`, type: 'image/png' });
+  expect(sharedFile?.files?.[0].size).toBeGreaterThan(10_000);
   await page.getByRole('button', { name: 'Chuyển sáng tối' }).click();
   const darkAccessibility = await new AxeBuilder({ page: page as unknown as AxePage }).analyze();
   expect(darkAccessibility.violations, JSON.stringify(darkAccessibility.violations.map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))).slice(0, 4000)).toEqual([]);
@@ -176,6 +221,19 @@ test('analytics, transaction drilldown, Wrapped PNG, and responsive layout', asy
   await page.evaluate(() => window.scrollTo({ top: 0 }));
   await page.screenshot({ path: `/tmp/budgetmap-wrapped-${testInfo.project.name}-viewport.png` });
   await page.screenshot({ path: `/tmp/budgetmap-wrapped-${testInfo.project.name}-375.png`, fullPage: true });
+
+  await page.goto(`/wrapped?month=${previousMonth}`);
+  await page.getByRole('button', { name: 'Tiếp' }).click();
+  await expect(page.getByText(/so với toàn bộ tháng trước\./)).toBeVisible();
+  await page.goto(`/wrapped?month=${demo.nextMonth}`);
+  await expect(page.getByRole('status').filter({ hasText: 'Tháng này chưa bắt đầu.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp' }).click();
+  await expect(page.getByText('Chưa có dữ liệu để so sánh với tháng trước.')).toBeVisible();
+  for (let index = 0; index < 4; index++) await page.getByRole('button', { name: 'Tiếp' }).click();
+  await expect(page.getByText('Tháng này chưa bắt đầu nên chưa có dữ liệu để so sánh.')).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp' }).click();
+  const futureChangeBadge = page.locator('.wrapped-badge').filter({ hasText: 'Thay đổi ở một danh mục' });
+  await expect(futureChangeBadge.getByText('Chưa đạt', { exact: true })).toBeVisible();
 });
 
 test('empty analytics and Wrapped keep explicit empty states', async ({ page }) => {
@@ -193,11 +251,42 @@ test('empty analytics and Wrapped keep explicit empty states', async ({ page }) 
   await page.getByRole('button', { name: 'Bắt đầu quản lý tiền', exact: true }).click();
   await expect(page).toHaveURL(/\/profile\?welcome=1/);
   await page.goto('/analysis');
-  await expect(page.getByText('Chưa có khoản chi để so sánh')).toBeVisible();
+  await expect(page.getByText('Chưa có khoản chi được ghi nhận trong hai kỳ; chưa đủ dữ liệu để so sánh.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chưa đủ dữ liệu để so sánh danh mục' })).toBeVisible();
   await expect(page.getByText('Chưa ghi nhận khoản chi trong tháng này.')).toBeVisible();
+  await page.evaluate(async () => {
+    const dateParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
+    const parts = Object.fromEntries(dateParts.map((part) => [part.type, part.value]));
+    const currentMonth = `${parts.year}-${parts.month}`;
+    const previousDate = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 2, 1));
+    const previousMonth = `${previousDate.getUTCFullYear()}-${String(previousDate.getUTCMonth() + 1).padStart(2, '0')}`;
+    const walletResponse = await fetch('/api/wallets', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Prior month only', type: 'CASH', initialBalance: '0.00' }) });
+    if (!walletResponse.ok) throw new Error('Could not create isolated analytics wallet.');
+    const wallet = await walletResponse.json();
+    const categoriesResponse = await fetch('/api/categories', { credentials: 'include' });
+    if (!categoriesResponse.ok) throw new Error('Could not load expense categories.');
+    const categories = await categoriesResponse.json();
+    const category = categories.items.find((item: { type: string }) => item.type === 'EXPENSE');
+    if (!category) throw new Error('No expense category is available.');
+    const transactionResponse = await fetch('/api/transactions', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() }, body: JSON.stringify({ type: 'EXPENSE', amount: '100.00', walletId: wallet.id, categoryId: category.id, transactionDate: `${previousMonth}-01` }) });
+    if (!transactionResponse.ok) throw new Error(`Could not create isolated prior-month expense: ${transactionResponse.status}`);
+    return currentMonth;
+  });
+  await page.reload();
+  await expect(page.getByText(/Chưa có khoản chi được ghi nhận ở kỳ .*; chưa đủ dữ liệu để kết luận xu hướng\./)).toBeVisible();
+  await expect(page.getByText(/chi ít hơn|chi nhiều hơn/i)).toHaveCount(0);
+  await expect(page.locator('.analytics-movers-grid')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Chưa đủ dữ liệu để so sánh danh mục' })).toBeVisible();
+  await page.goto('/financial-map');
+  await expect(page.getByRole('heading', { name: 'Chưa có kế hoạch hoặc giao dịch thu chi trong tháng này.' })).toBeVisible();
+  await expect(page.getByText(/đúng nhịp ngân sách/i)).toHaveCount(0);
   await page.goto('/wrapped');
+  await expect(page.getByText('Một tháng mới là cơ hội để bắt đầu lưu lại câu chuyện tài chính của mình.')).toBeVisible();
   await page.getByRole('button', { name: 'Tiếp' }).click();
   await page.getByRole('button', { name: 'Tiếp' }).click();
   await expect(page.getByText('Chưa có giao dịch chi để tạo danh sách danh mục nổi bật.')).toBeVisible();
+  for (let index = 0; index < 5; index++) await page.getByRole('button', { name: 'Tiếp' }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '8');
+  await expect(page.getByText('Chưa ghi nhận khoản chi trong kỳ.')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/NaN|Infinity/);
 });

@@ -1,0 +1,5033 @@
+[
+  {
+    "route": "/dashboard",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 1769,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 1169,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 475,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 3013,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 1500,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 1041,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 6129,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 772,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 926,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 972,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "small-mobile",
+    "viewport": "320x568",
+    "documentWidth": 310,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -276,
+      "y": 0,
+      "width": 262,
+      "height": 568,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 310,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 310,
+      "height": 1061,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 490,
+      "width": 294,
+      "height": 70,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 1689,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 1126,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 455,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 2872,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 1456,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 1041,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 5956,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 772,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 891,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 937,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "small-mobile",
+    "viewport": "360x640",
+    "documentWidth": 350,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -310,
+      "y": 0,
+      "width": 295,
+      "height": 640,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 350,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 350,
+      "height": 978,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 561,
+      "width": 334,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 1673,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 1158,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 455,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 2781,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 1436,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 1041,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 5876,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 752,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 879,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 937,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "mobile",
+    "viewport": "390x844",
+    "documentWidth": 380,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 844,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 380,
+      "height": 1125,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 765,
+      "width": 364,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "393x852",
+    "documentWidth": 383,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 852,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 383,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 383,
+      "height": 1673,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 773,
+      "width": 367,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "393x852",
+    "documentWidth": 383,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 852,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 383,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 383,
+      "height": 1158,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 773,
+      "width": 367,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "393x852",
+    "documentWidth": 383,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 852,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 383,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 383,
+      "height": 455,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 773,
+      "width": 367,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "393x852",
+    "documentWidth": 383,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 852,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 383,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 383,
+      "height": 2782,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 773,
+      "width": 367,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "large-mobile",
+    "viewport": "430x932",
+    "documentWidth": 420,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 932,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 420,
+      "height": 1656,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 853,
+      "width": 404,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "large-mobile",
+    "viewport": "430x932",
+    "documentWidth": 420,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 932,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 420,
+      "height": 1161,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 853,
+      "width": 404,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "large-mobile",
+    "viewport": "430x932",
+    "documentWidth": 420,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 932,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 420,
+      "height": 458,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 853,
+      "width": 404,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "large-mobile",
+    "viewport": "430x932",
+    "documentWidth": 420,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 932,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 420,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 420,
+      "height": 2727,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 853,
+      "width": 404,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "large-mobile",
+    "viewport": "600x960",
+    "documentWidth": 590,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 960,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 590,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 590,
+      "height": 1661,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 881,
+      "width": 574,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "large-mobile",
+    "viewport": "600x960",
+    "documentWidth": 590,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 960,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 590,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 590,
+      "height": 1018,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 881,
+      "width": 574,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "large-mobile",
+    "viewport": "600x960",
+    "documentWidth": 590,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 960,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 590,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 590,
+      "height": 423,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 881,
+      "width": 574,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "large-mobile",
+    "viewport": "600x960",
+    "documentWidth": 590,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 960,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 590,
+      "height": 64,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 64,
+      "width": 590,
+      "height": 2639,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 8,
+      "y": 881,
+      "width": 574,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "641x800",
+    "documentWidth": 631,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 800,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 621,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 621,
+      "height": 1661,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 719,
+      "width": 611,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "641x800",
+    "documentWidth": 631,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 800,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 621,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 621,
+      "height": 998,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 719,
+      "width": 611,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "641x800",
+    "documentWidth": 631,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 800,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 621,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 621,
+      "height": 423,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 719,
+      "width": 611,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "641x800",
+    "documentWidth": 631,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 800,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 621,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 621,
+      "height": 2494,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 719,
+      "width": 611,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "760x900",
+    "documentWidth": 750,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 740,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 740,
+      "height": 1553,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 730,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "760x900",
+    "documentWidth": 750,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 740,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 740,
+      "height": 998,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 730,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "760x900",
+    "documentWidth": 750,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 740,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 740,
+      "height": 423,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 730,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "760x900",
+    "documentWidth": 750,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 740,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 740,
+      "height": 2480,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 730,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "761x900",
+    "documentWidth": 751,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 741,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 741,
+      "height": 1533,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 731,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "761x900",
+    "documentWidth": 751,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 741,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 741,
+      "height": 998,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 731,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "761x900",
+    "documentWidth": 751,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 741,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 741,
+      "height": 429,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 731,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "761x900",
+    "documentWidth": 751,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 900,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 741,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 741,
+      "height": 2481,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 819,
+      "width": 731,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "mobile",
+    "viewport": "767x1000",
+    "documentWidth": 757,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 1000,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 747,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 747,
+      "height": 1533,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 919,
+      "width": 737,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "mobile",
+    "viewport": "767x1000",
+    "documentWidth": 757,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 1000,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 747,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 747,
+      "height": 998,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 919,
+      "width": 737,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "mobile",
+    "viewport": "767x1000",
+    "documentWidth": 757,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 1000,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 747,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 747,
+      "height": 429,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 919,
+      "width": 737,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "mobile",
+    "viewport": "767x1000",
+    "documentWidth": 757,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": -336,
+      "y": 0,
+      "width": 320,
+      "height": 1000,
+      "display": "flex",
+      "position": "fixed"
+    },
+    "topbar": {
+      "x": 0,
+      "y": 0,
+      "width": 747,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 0,
+      "y": 74,
+      "width": 747,
+      "height": 2486,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 10,
+      "y": 919,
+      "width": 737,
+      "height": 71,
+      "display": "grid",
+      "position": "fixed"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 1457,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 1040,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 363,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 2405,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 1138,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 850,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 4159,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 609,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 802,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 827,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "tablet-portrait",
+    "viewport": "768x1024",
+    "documentWidth": 758,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 664,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 664,
+      "height": 884,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 1441,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 1042,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 363,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 2421,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 1083,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 851,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 4111,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 581,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 803,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 791,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "tablet-portrait",
+    "viewport": "834x1194",
+    "documentWidth": 824,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 84,
+      "height": 1194,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 84,
+      "y": 0,
+      "width": 730,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 84,
+      "y": 74,
+      "width": 730,
+      "height": 889,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-landscape",
+    "viewport": "1024x768",
+    "documentWidth": 1014,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 768,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 766,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 766,
+      "height": 1491,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-landscape",
+    "viewport": "1024x768",
+    "documentWidth": 1014,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 768,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 766,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 766,
+      "height": 1320,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-landscape",
+    "viewport": "1024x768",
+    "documentWidth": 1014,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 768,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 766,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 766,
+      "height": 401,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-landscape",
+    "viewport": "1024x768",
+    "documentWidth": 1014,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 768,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 766,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 766,
+      "height": 2025,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-landscape",
+    "viewport": "1080x810",
+    "documentWidth": 1070,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 810,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 822,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 822,
+      "height": 1495,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-landscape",
+    "viewport": "1080x810",
+    "documentWidth": 1070,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 810,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 822,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 822,
+      "height": 1218,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-landscape",
+    "viewport": "1080x810",
+    "documentWidth": 1070,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 810,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 822,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 822,
+      "height": 404,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-landscape",
+    "viewport": "1080x810",
+    "documentWidth": 1070,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 810,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 822,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 822,
+      "height": 2034,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-landscape",
+    "viewport": "1180x820",
+    "documentWidth": 1180,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 820,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 932,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 932,
+      "height": 1502,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-landscape",
+    "viewport": "1180x820",
+    "documentWidth": 1180,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 820,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 932,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 932,
+      "height": 1222,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-landscape",
+    "viewport": "1180x820",
+    "documentWidth": 1180,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 820,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 932,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 932,
+      "height": 388,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-landscape",
+    "viewport": "1180x820",
+    "documentWidth": 1180,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 820,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 932,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 932,
+      "height": 2052,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "tablet-landscape",
+    "viewport": "1194x834",
+    "documentWidth": 1194,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 834,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 946,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 946,
+      "height": 1503,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "tablet-landscape",
+    "viewport": "1194x834",
+    "documentWidth": 1194,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 834,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 946,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 946,
+      "height": 1223,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "tablet-landscape",
+    "viewport": "1194x834",
+    "documentWidth": 1194,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 834,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 946,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 946,
+      "height": 388,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "tablet-landscape",
+    "viewport": "1194x834",
+    "documentWidth": 1194,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 834,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 946,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 946,
+      "height": 2061,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 1503,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 1226,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 376,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 2126,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 1089,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 900,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 995,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 629,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 852,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 784,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "ipad-pro-landscape",
+    "viewport": "1366x1024",
+    "documentWidth": 1366,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1024,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1118,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1118,
+      "height": 944,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "desktop",
+    "viewport": "1280x800",
+    "documentWidth": 1280,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 800,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1032,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1032,
+      "height": 1503,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "desktop",
+    "viewport": "1280x800",
+    "documentWidth": 1280,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 800,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1032,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1032,
+      "height": 1226,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "desktop",
+    "viewport": "1280x800",
+    "documentWidth": 1280,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 800,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1032,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1032,
+      "height": 372,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "desktop",
+    "viewport": "1280x800",
+    "documentWidth": 1280,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 800,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1032,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1032,
+      "height": 2087,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 1503,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 1226,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 378,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 2159,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/financial-map",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 1089,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wallets",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 900,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/categories",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 977,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/settings",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 629,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/profile",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 852,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/notifications",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 786,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/wrapped",
+    "group": "desktop",
+    "viewport": "1440x900",
+    "documentWidth": 1440,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 900,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1192,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 238,
+      "y": 74,
+      "width": 1192,
+      "height": 944,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/dashboard",
+    "group": "desktop",
+    "viewport": "1920x1080",
+    "documentWidth": 1920,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1080,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1672,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 414,
+      "y": 74,
+      "width": 1320,
+      "height": 1503,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/transactions",
+    "group": "desktop",
+    "viewport": "1920x1080",
+    "documentWidth": 1920,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1080,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1672,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 414,
+      "y": 74,
+      "width": 1320,
+      "height": 1226,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/plans/2026/10",
+    "group": "desktop",
+    "viewport": "1920x1080",
+    "documentWidth": 1920,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1080,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1672,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 414,
+      "y": 74,
+      "width": 1320,
+      "height": 378,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  },
+  {
+    "route": "/analysis",
+    "group": "desktop",
+    "viewport": "1920x1080",
+    "documentWidth": 1920,
+    "horizontalOverflow": false,
+    "sidebar": {
+      "x": 0,
+      "y": 0,
+      "width": 238,
+      "height": 1080,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "topbar": {
+      "x": 238,
+      "y": 0,
+      "width": 1672,
+      "height": 74,
+      "display": "flex",
+      "position": "sticky"
+    },
+    "page": {
+      "x": 414,
+      "y": 74,
+      "width": 1320,
+      "height": 2200,
+      "display": "block",
+      "position": "static"
+    },
+    "mobileNav": {
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "display": "none",
+      "position": "static"
+    }
+  }
+]

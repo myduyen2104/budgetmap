@@ -7715,6 +7715,9 @@ html[data-theme-color] .section-heading a,
 html[data-theme-color] .page-header .eyebrow {
   color: var(--theme-primary-strong) !important;
 }
+html[data-theme="dark"][data-theme-color] .section-heading a {
+  color: var(--theme-muted) !important;
+}
 html[data-theme-color] .bar-actual {
   background: var(--theme-primary-strong) !important;
 }
@@ -8620,7 +8623,7 @@ html[data-theme="dark"] .icon-grid button.selected svg {
     padding-inline: 8px;
   }
 }
-.financial-map-page { display: grid; gap: 20px; }
+.financial-map-page { --text-muted: var(--theme-muted); display: grid; gap: 20px; }
 .financial-map-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .financial-forecast { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr); gap:24px; align-items:center; padding:28px; border:1px solid var(--theme-border); background:linear-gradient(120deg,var(--theme-surface),var(--theme-primary-soft)); }
 .financial-forecast.is-risk { border-color:#e8b45e; }

@@ -9,6 +9,6 @@ function run(args) {
   if(result.status !== 0) process.exit(result.status ?? 1);
 }
 run(['node_modules/prisma/build/index.js','migrate','deploy','--schema','packages/api/prisma/schema.prisma']);
-for(const suite of ['transactions','transfers','wallet-summary','monthly-plans','insights','analytics','security','health']) {
+for(const suite of ['transactions','transfers','idempotency','wallet-summary','monthly-plans','insights','analytics','security','health']) {
   run(['node_modules/tsx/dist/cli.mjs',`tests/integration/${suite}.integration.ts`]);
 }
