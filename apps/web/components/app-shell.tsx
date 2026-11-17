@@ -292,6 +292,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={href}
               href={href}
+              aria-label={label}
               aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
               className={
                 path === href || path.startsWith(href + "/") ? "active" : ""
@@ -301,7 +302,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <small>
                 {label
                   .replace("Tổng quan", "Tổng quan")
-                  .replace("Kế hoạch tháng", "Kế hoạch")}
+                  .replace("Kế hoạch tháng", "Kế hoạch")
+                  .replace("Bản đồ tài chính", "Bản đồ")}
               </small>
             </Link>
           ))}

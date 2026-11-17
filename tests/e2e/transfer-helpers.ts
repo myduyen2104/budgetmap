@@ -63,5 +63,19 @@ export async function fillTransfer(page:Page,source:string,destination:string,am
   await page.getByLabel('Ghi chú',{exact:true}).fill('Chuyển tiền kiểm thử');
 }
 export async function expectNoOverflow(page:Page) {
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth+1)).toBe(true);
+  const dimensions = await page.evaluate(() => ({
+    viewport: window.innerWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    offenders: [...document.querySelectorAll<HTMLElement>('*')]
+      .map((element) => ({
+        name: `${element.tagName.toLowerCase()}${element.className && typeof element.className === 'string' ? `.${element.className.trim().replace(/\s+/g, '.')}` : ''}`,
+        left: Math.round(element.getBoundingClientRect().left),
+        right: Math.round(element.getBoundingClientRect().right),
+      }))
+      .filter((element) => element.right > window.innerWidth + 1)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 8),
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions)).toBeLessThanOrEqual(dimensions.viewport + 1);
 }

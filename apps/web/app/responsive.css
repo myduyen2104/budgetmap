@@ -114,6 +114,26 @@ main {
 }
 
 @media (max-width: 359px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .topbar .theme-controls {
+    margin-left: 0;
+  }
+
+  .topbar > div:nth-of-type(2) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar .topbar-actions {
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+
   .transactions-page .transactions-mobile-controls,
   .transactions-page .transaction-quick-filters,
   .transactions-page .transaction-mobile-actions {

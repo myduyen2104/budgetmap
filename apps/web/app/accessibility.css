@@ -1,3 +1,47 @@
 :root {
   --muted: #5c6961;
+  --theme-action-bg: color-mix(in srgb, var(--theme-primary-strong, #5b4bb7) 58%, #000 42%);
 }
+
+/* Preserve semantic expense/income cues while using text-safe colors for the
+   pale badge surfaces in light mode and brighter text on dark surfaces. */
+html[data-theme="light"] .category-list-item .category-type-badge.category-type-expense { color: #82353b !important; }
+html[data-theme="light"] .category-list-item .category-type-badge.category-type-income { color: #315c3a !important; }
+html[data-theme="dark"] .category-list-item .category-type-badge.category-type-expense { color: #ff989e !important; }
+html[data-theme="dark"] .category-list-item .category-type-badge.category-type-income { color: #8bd49f !important; }
+html[data-theme="light"] .category-list-item .category-delete { color: #82353b !important; }
+html[data-theme="dark"] .category-list-item .category-delete { color: #ff989e !important; }
+html[data-theme="light"] .wallet-delete { color: #82353b !important; }
+html[data-theme="dark"] .wallet-delete { color: #ff989e !important; }
+html[data-theme="light"] .confirm-dialog button:not(.theme-palette-option):not(.button-secondary):not(.secondary):not(.menu):not(.theme-toggle):not(.password-toggle):not(.sheet-close):not(.notification-time-remove):not(.notification-item).danger {
+  background: #82353b !important;
+  background-image: none !important;
+  border-color: #82353b !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .confirm-dialog button:not(.theme-palette-option):not(.button-secondary):not(.secondary):not(.menu):not(.theme-toggle):not(.password-toggle):not(.sheet-close):not(.notification-time-remove):not(.notification-item).danger {
+  background: #792b34 !important;
+  background-image: none !important;
+  border-color: #792b34 !important;
+  color: #fff !important;
+}
+
+/* The app's global palette hover used the soft primary with white text. Keep
+   its existing accent behavior while using a darker blend for readable labels. */
+html[data-theme-color] button:not(.theme-palette-option):not(:disabled):not(.button-secondary):not(.secondary):not(.menu):not(.theme-toggle):not(.password-toggle):not(.sheet-close):not(.notification-time-remove):not(.notification-item):not(.danger):hover {
+  background: var(--theme-action-bg) !important;
+  background-image: none !important;
+  border-color: var(--theme-action-bg) !important;
+  color: var(--theme-on-primary, #fff) !important;
+}
+html[data-theme-color] .confirm-dialog button:not(.theme-palette-option):not(.button-secondary):not(.secondary):not(.menu):not(.theme-toggle):not(.password-toggle):not(.sheet-close):not(.notification-time-remove):not(.notification-item).danger:hover,
+html[data-theme-color] .confirm-dialog button:not(.theme-palette-option):not(.button-secondary):not(.secondary):not(.menu):not(.theme-toggle):not(.password-toggle):not(.sheet-close):not(.notification-time-remove):not(.notification-item).danger:focus-visible {
+  background: #82353b !important;
+  background-image: none !important;
+  border-color: #82353b !important;
+  color: var(--theme-on-primary, #fff) !important;
+}
+
+[data-theme="dark"] .eyebrow,
+html[data-theme-color] .eyebrow { color: var(--theme-muted) !important; }
+html .muted { color: var(--theme-muted, #70697e) !important; }

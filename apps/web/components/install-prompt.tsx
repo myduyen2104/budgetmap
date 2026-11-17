@@ -29,13 +29,13 @@ export function InstallPrompt() {
         (navigator as Navigator & { standalone?: boolean }).standalone)
     )
       return;
-    const dismissed =
+    const wasDismissed = () =>
       window.localStorage.getItem("budgetmap-install-dismissed") === "1";
     const isMobile = window.matchMedia("(max-width: 700px)").matches;
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallEvent(event as InstallEvent);
-      if (!dismissed) setVisible(true);
+      if (!wasDismissed()) setVisible(true);
     };
     const onInstalled = () => {
       setVisible(false);
@@ -44,7 +44,7 @@ export function InstallPrompt() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
     const fallbackTimer = window.setTimeout(() => {
-      if (isMobile && !dismissed) setVisible(true);
+      if (isMobile && !wasDismissed()) setVisible(true);
     }, 900);
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -88,7 +88,7 @@ export function InstallPrompt() {
   };
   return (
     <>
-    <aside
+    <div
       className={`install-prompt${closing ? " is-closing" : ""}`}
       role="dialog"
       aria-label="Cài đặt BudgetMap"
@@ -113,7 +113,7 @@ export function InstallPrompt() {
           Để sau
         </button>
       </div>
-    </aside>
+    </div>
     {guideOpen && <div className="install-guide-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setGuideOpen(false); }}>
       <div className="install-guide" role="dialog" aria-modal="true" aria-labelledby="install-guide-title">
         <div className="install-guide-header"><h2 id="install-guide-title">{guideTitle}</h2><button type="button" className="install-guide-close" aria-label="Đóng hướng dẫn" onClick={() => setGuideOpen(false)}>×</button></div>

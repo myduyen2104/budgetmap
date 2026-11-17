@@ -32,6 +32,7 @@ test('transfer lifecycle, wallet summaries and session isolation',async({page})=
   const transfer:{id:string;amount:string}=await response.json();expect(transfer.amount).toBe('1250000.50');
   const history=page.getByRole('region',{name:'Lịch sử chuyển tiền'});
   await expect(history.getByText('Ví nguồn QA → Ví nhận QA')).toBeVisible();await expect(page.getByRole('status')).toContainText('Đã chuyển tiền');await expectNoOverflow(page);
+  const expandFilters=page.getByRole('button',{name:'Mở bộ lọc khác',exact:true});if(await expandFilters.isVisible()) await expandFilters.click();
   const filters=page.getByRole('region',{name:'Bộ lọc'});
   await filters.getByLabel('Ví').click();await filters.getByRole('option',{name:'Ví nhận QA'}).click();await expect(history.getByText('Chuyển tiền kiểm thử')).toBeVisible();
   await chooseMonth(page,'Tháng 8 2026');await expect(history.getByText('Chưa có chuyển tiền',{exact:true})).toBeVisible();
