@@ -66,6 +66,7 @@ export default function Transactions() {
     [kind, setKind] = useState(""),
     [walletId, setWalletId] = useState(""),
     [categoryId, setCategoryId] = useState(""),
+    [dateFilter, setDateFilter] = useState(""),
     [search, setSearch] = useState("");
   const [page, setPage] = useState(1),
     [transferPage, setTransferPage] = useState(1),
@@ -86,7 +87,7 @@ export default function Transactions() {
   const [deleting, setDeleting] = useState<Editing | null>(null),
     [busy, setBusy] = useState(false),
     [deleteError, setDeleteError] = useState("");
-  const showTransfers = !categoryId && (kind === "" || kind === "TRANSFER");
+  const showTransfers = !dateFilter && !categoryId && (kind === "" || kind === "TRANSFER");
   const showTransactions = kind !== "TRANSFER";
   const normalizedSearch = search.trim().toLocaleLowerCase();
   const visibleTransactions = transactions?.items.filter((t) => !normalizedSearch || `${t.note ?? ""} ${t.category.name} ${t.wallet.name}`.toLocaleLowerCase().includes(normalizedSearch)) ?? [];
@@ -100,22 +101,44 @@ export default function Transactions() {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
+    const requestedMonth = query.get("month");
+    const requestedDate = query.get("date");
+    const requestedCategory = query.get("categoryId");
     const value = query.get("type");
+    if (requestedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth)) setMonth(requestedMonth);
+    if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+      setDateFilter(requestedDate);
+      setMonth(requestedDate.slice(0, 7));
+    }
+    if (requestedCategory) setCategoryId(requestedCategory);
     if (value === "INCOME" || value === "EXPENSE" || value === "TRANSFER") {
       setInitialKind(value);
       setEditor(true);
     }
     if (query.get("walletId")) setWalletId(query.get("walletId")!);
+    const transactionId = query.get("transactionId");
+    if (transactionId) {
+      api<Transaction>(`/transactions/${encodeURIComponent(transactionId)}`)
+        .then((transaction) => {
+          setInitialKind(transaction.type);
+          setEditing({ kind: "TRANSACTION", item: transaction });
+          setEditor(true);
+        })
+        .catch(() => setToast("Không thể mở giao dịch đã chọn. Tải lại lịch sử rồi thử lại."));
+    }
   }, []);
   useEffect(() => {
     let live = true;
     setLoading(true);
     setError("");
     const q = new URLSearchParams({
-      month,
       page: String(page),
       pageSize: search.trim() ? "100" : "20",
     });
+    if (dateFilter) {
+      q.set("fromDate", dateFilter);
+      q.set("toDate", dateFilter);
+    } else q.set("month", month);
     const tq = new URLSearchParams({
       month,
       page: String(transferPage),
@@ -171,6 +194,7 @@ export default function Transactions() {
     showTransactions,
     showTransfers,
     search,
+    dateFilter,
   ]);
   function filter(change: () => void) {
     change();
@@ -208,6 +232,7 @@ export default function Transactions() {
       setEditing(null);
       setToast("Đã xóa giao dịch và cập nhật số dư ví.");
       setRevision((r) => r + 1);
+      window.dispatchEvent(new Event("budgetmap-transactions-updated"));
     } catch (e) {
       setDeleteError(errorMessage(e));
     } finally {
@@ -227,10 +252,11 @@ export default function Transactions() {
         actions={
           <div className="header-actions transactions-header-actions">
             <button type="button" onClick={() => { setEditing(null); setEditor(true); setToast(""); }}>+ Thêm giao dịch</button>
-            <MonthPicker value={month} onChange={(value) => filter(() => setMonth(value))} />
+            <MonthPicker value={month} onChange={(value) => filter(() => { setMonth(value); setDateFilter(""); })} />
           </div>
         }
       />
+      {dateFilter && <p className="transaction-date-filter-note" role="status">Đang xem các khoản thu/chi đã ghi nhận ngày {formatDate(dateFilter)}. <button type="button" className="analytics-link-button" onClick={() => filter(() => setDateFilter(""))}>Xem cả tháng</button></p>}
       <div className="transactions-mobile-controls">
         <label className="transaction-mobile-search">
           <i className="fi-rr-search" aria-hidden="true" />
@@ -320,6 +346,7 @@ export default function Transactions() {
                 closeEditor();
                 setToast(message);
                 setRevision((r) => r + 1);
+                window.dispatchEvent(new Event("budgetmap-transactions-updated"));
               }}
             />
             </div>

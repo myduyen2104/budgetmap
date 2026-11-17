@@ -1,10 +1,694 @@
-import {BadRequestException,Inject,Injectable,NotFoundException} from '@nestjs/common';import {Prisma,TransactionType} from '@prisma/client';import {PrismaService} from './prisma.service.js';import {MonthlyPlansService} from './monthly-plans.service.js';import{moneyToMinorUnits,minorUnitsToMoney,walletBalance}from'../../../packages/shared/src/finance.js';
-const range=(month:string)=>{if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))throw new BadRequestException('INVALID_DATE');const [y,m]=month.split('-').map(Number);return{year:y,month:m,from:new Date(Date.UTC(y,m-1,1)),to:new Date(Date.UTC(y,m,1))};};const zero=()=>new Prisma.Decimal(0);const s=(d:Prisma.Decimal)=>d.toFixed(2);const previous=(y:number,m:number)=>{const d=new Date(Date.UTC(y,m-2,1));return{year:d.getUTCFullYear(),month:d.getUTCMonth()+1};};
-@Injectable()export class InsightsService{constructor(@Inject(PrismaService)private readonly db:PrismaService,@Inject(MonthlyPlansService)private readonly plans:MonthlyPlansService){}
- private async data(uid:string,month:string){const r=range(month);const tx=await this.db.transaction.findMany({where:{userId:uid,deletedAt:null,transactionDate:{gte:r.from,lt:r.to}},include:{wallet:{select:{id:true,name:true}},category:{select:{id:true,name:true,type:true}}},orderBy:[{transactionDate:'desc'},{createdAt:'desc'}]});const income=tx.filter(x=>x.type===TransactionType.INCOME).reduce((a,x)=>a.plus(x.amount),zero());const expense=tx.filter(x=>x.type===TransactionType.EXPENSE).reduce((a,x)=>a.plus(x.amount),zero());const by=new Map<string,Prisma.Decimal>();tx.filter(x=>x.type===TransactionType.EXPENSE).forEach(x=>by.set(x.categoryId,(by.get(x.categoryId)??zero()).plus(x.amount)));let plan;try{plan=await this.plans.get(uid,r.year,r.month);}catch(e){if(!(e instanceof NotFoundException))throw e;}const wallets=await this.db.wallet.findMany({where:{userId:uid},include:{transactions:{where:{deletedAt:null},select:{type:true,amount:true}},outgoingTransfers:{where:{deletedAt:null},select:{amount:true}},incomingTransfers:{where:{deletedAt:null},select:{amount:true}}}});const walletBalances=wallets.map(w=>{const walletIncome=w.transactions.filter(x=>x.type===TransactionType.INCOME).reduce((a,x)=>a.plus(x.amount),zero());const walletExpense=w.transactions.filter(x=>x.type===TransactionType.EXPENSE).reduce((a,x)=>a.plus(x.amount),zero());const incoming=w.incomingTransfers.reduce((a,x)=>a.plus(x.amount),zero());const outgoing=w.outgoingTransfers.reduce((a,x)=>a.plus(x.amount),zero());const balance=walletBalance(moneyToMinorUnits(w.initialBalance.toFixed(2)),moneyToMinorUnits(walletIncome.toFixed(2)),moneyToMinorUnits(walletExpense.toFixed(2)),moneyToMinorUnits(incoming.toFixed(2)),moneyToMinorUnits(outgoing.toFixed(2)));return{id:w.id,name:w.name,balance:minorUnitsToMoney(balance)}});const budgets=plan?.budgets??[];const overspending=budgets.filter(b=>b.status==='EXCEEDED'&&b.overspendingAmount!=='0.00');const chart=budgets.map(b=>({categoryId:b.category.id,category:b.category.name,planned:b.plannedAmount,actual:b.actualAmount}));return{range:r,tx,income,expense,by,plan,walletBalances,budgets,overspending,chart};}
- async dashboard(uid:string,month:string){const d=await this.data(uid,month);const p=d.plan;return{month,plannedIncome:p?.plannedIncome??'0.00',actualIncome:s(d.income),plannedAvailableMoney:p?.plannedAvailableMoney??'0.00',actualAvailableMoney:s(d.income.plus(p?new Prisma.Decimal(p.carryOver):zero())),actualExpense:s(d.expense),remainingCashFlow:s(d.income.plus(p?new Prisma.Decimal(p.carryOver):zero()).minus(d.expense)),totalExpenseAllocated:p?.totalExpenseAllocated??'0.00',plannedSaving:p?.plannedSaving??'0.00',totalAllocated:p?.totalAllocated??'0.00',unallocatedAmount:p?.unallocatedAmount??'0.00',budgets:d.budgets,overspending:d.overspending,unbudgetedExpenses:d.budgets.filter(b=>b.plannedAmount==='0.00'&&b.actualAmount!=='0.00'),recentTransactions:d.tx.slice(0,10).map(t=>({...t,amount:s(t.amount),transactionDate:t.transactionDate.toISOString().slice(0,10)})),chart:d.chart,walletBalances:d.walletBalances};}
- async monthly(uid:string,month:string){return this.dashboard(uid,month);}
- async comparison(uid:string,month:string){const r=range(month),pr=previous(r.year,r.month),cur=await this.data(uid,month),old=await this.data(uid,`${pr.year}-${String(pr.month).padStart(2,'0')}`);const ids=new Set([...cur.by.keys(),...old.by.keys()]);const byCategory=[...ids].map(id=>{const c=cur.tx.find(x=>x.categoryId===id)?.category??old.tx.find(x=>x.categoryId===id)?.category;const current=cur.by.get(id)??zero(),prior=old.by.get(id)??zero();return{categoryId:id,category:c?.name??id,currentExpense:s(current),previousExpense:s(prior),isNew:prior.eq(0)&&current.gt(0),isNoLongerUsed:current.eq(0)&&prior.gt(0)};});const diff=cur.expense.minus(old.expense);return{month,previousMonth:`${pr.year}-${String(pr.month).padStart(2,'0')}`,currentExpense:s(cur.expense),previousExpense:s(old.expense),difference:s(diff),differencePercentage:old.expense.eq(0)?null:Number(diff.times(100).dividedBy(old.expense).toFixed(2)),comparisonStatus:old.expense.eq(0)?(cur.expense.eq(0)?'NO_SPENDING':'NEW_SPENDING'):'COMPARED',byCategory};}
- async financialMap(uid:string,month:string){const r=range(month),now=new Date(),current=now.getUTCFullYear()===r.year&&now.getUTCMonth()+1===r.month;const [d,allTx]=await Promise.all([this.data(uid,month),this.db.transaction.findMany({where:{userId:uid,deletedAt:null,transactionDate:{gte:r.from,lt:r.to}},select:{id:true,type:true,amount:true,transactionDate:true,note:true,category:{select:{name:true}}},orderBy:[{transactionDate:'asc'},{createdAt:'asc'}]})]);const days=new Date(Date.UTC(r.year,r.month,0)).getUTCDate(),elapsed=current?Math.max(1,Math.min(days,now.getUTCDate())):days,remainingDays=current?days-elapsed:0;const daily=d.expense.div(elapsed);const projected=d.expense.plus(current?daily.mul(remainingDays):zero());const expected=d.plan?new Prisma.Decimal(d.plan.plannedIncome).plus(d.plan.carryOver):d.income;const projectedCash=expected.minus(projected);const walletTotal=d.walletBalances.reduce((a,w)=>a.plus(w.balance),zero());const plannedSaving=d.plan?new Prisma.Decimal(d.plan.plannedSaving):zero();const savingProgress=d.income.minus(d.expense);return{month,daysInMonth:days,elapsedDays:elapsed,remainingDays,actualIncome:s(d.income),actualExpense:s(d.expense),projectedExpense:s(projected),budgetedIncome:s(expected),projectedCashFlow:s(projectedCash),walletTotal:s(walletTotal),dailyExpensePace:s(daily),overspendPercentage:expected.gt(0)?Number(projected.minus(expected).mul(100).div(expected).toFixed(1)):null,plannedSaving:s(plannedSaving),savingProgress:s(savingProgress),transactions:allTx.map(t=>({id:t.id,type:t.type,amount:s(t.amount),date:t.transactionDate.toISOString().slice(0,10),description:t.note,category:t.category.name}))};}
- async simulate(uid:string,month:string,amountText:string){const d=await this.financialMap(uid,month);const amount=new Prisma.Decimal(amountText);if(!amount.isFinite()||amount.lte(0)||amount.decimalPlaces()>2)throw new BadRequestException('INVALID_AMOUNT');const projected=new Prisma.Decimal(d.projectedCashFlow);const after=projected.minus(amount),saving=new Prisma.Decimal(d.plannedSaving),pace=new Prisma.Decimal(d.dailyExpensePace);const delay=after.gte(saving)?0:pace.gt(0)?Math.ceil(saving.minus(after).div(pace).toNumber()):null;return{purchaseAmount:s(amount),projectedCashBefore:s(projected),projectedCashAfter:s(after),plannedSaving:d.plannedSaving,goalDelayDays:delay};}
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, TransactionType } from '@prisma/client';
+import { PrismaService } from './prisma.service.js';
+import { MonthlyPlansService } from './monthly-plans.service.js';
+import { addMonths, AnalyticsComparisonMode, AnalyticsWindow, businessDate, comparisonWindows, monthWindow, parseMonth } from './analytics-domain.js';
+import { moneyToMinorUnits, minorUnitsToMoney, walletBalance } from '../../../packages/shared/src/finance.js';
+
+const zero = () => new Prisma.Decimal(0);
+const moneyText = (value: Prisma.Decimal) => value.toFixed(2);
+const monthKey = (date: Date) => date.toISOString().slice(0, 7);
+const dateKey = (date: Date) => date.toISOString().slice(0, 10);
+const percent = (value: Prisma.Decimal, base: Prisma.Decimal) => base.eq(0) ? null : value.mul(100).div(base).toFixed(1);
+const calendarDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new BadRequestException('INVALID_DATE');
+  const date = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw new BadRequestException('INVALID_DATE');
+  return date;
+};
+
+type CategoryAmount = {
+  categoryId: string;
+  category: string;
+  icon: string | null;
+  color: string | null;
+  archived: boolean;
+  amount: Prisma.Decimal;
+};
+
+type PeriodSummary = {
+  income: Prisma.Decimal;
+  expense: Prisma.Decimal;
+  transactionCount: number;
+  incomeTransactionCount: number;
+  expenseTransactionCount: number;
+  categories: CategoryAmount[];
+  daily: Map<string, { income: Prisma.Decimal; expense: Prisma.Decimal; count: number; expenseCount: number }>;
+};
+
+@Injectable()
+export class InsightsService {
+  constructor(
+    @Inject(PrismaService) private readonly db: PrismaService,
+    @Inject(MonthlyPlansService) private readonly plans: MonthlyPlansService,
+  ) {}
+
+  private async validateWallet(userId: string, walletId?: string) {
+    if (!walletId) return;
+    const wallet = await this.db.wallet.findFirst({ where: { id: walletId, userId }, select: { id: true } });
+    if (!wallet) throw new NotFoundException('NOT_FOUND');
+  }
+
+  private async readPeriod(userId: string, period: AnalyticsWindow, walletId?: string): Promise<PeriodSummary> {
+    const where: Prisma.TransactionWhereInput = {
+      userId,
+      deletedAt: null,
+      transactionDate: { gte: period.from, lt: period.to },
+      ...(walletId ? { walletId } : {}),
+    };
+    const [byDate, byCategory] = await Promise.all([
+      this.db.transaction.groupBy({
+        by: ['transactionDate', 'type'],
+        where,
+        _sum: { amount: true },
+        _count: { _all: true },
+        orderBy: { transactionDate: 'asc' },
+      }),
+      this.db.transaction.groupBy({
+        by: ['categoryId'],
+        where: { ...where, type: TransactionType.EXPENSE },
+        _sum: { amount: true },
+      }),
+    ]);
+
+    let income = zero();
+    let expense = zero();
+    let transactionCount = 0;
+    let incomeTransactionCount = 0;
+    let expenseTransactionCount = 0;
+    const daily = new Map<string, { income: Prisma.Decimal; expense: Prisma.Decimal; count: number; expenseCount: number }>();
+    for (const row of byDate) {
+      const key = dateKey(row.transactionDate);
+      const amount = row._sum.amount ?? zero();
+      const count = row._count._all;
+      const day = daily.get(key) ?? { income: zero(), expense: zero(), count: 0, expenseCount: 0 };
+      day.count += count;
+      transactionCount += count;
+      if (row.type === TransactionType.INCOME) {
+        income = income.plus(amount);
+        incomeTransactionCount += count;
+        day.income = day.income.plus(amount);
+      } else {
+        expense = expense.plus(amount);
+        expenseTransactionCount += count;
+        day.expense = day.expense.plus(amount);
+        day.expenseCount += count;
+      }
+      daily.set(key, day);
+    }
+
+    const categoryIds = byCategory.map((row) => row.categoryId);
+    const categories = categoryIds.length
+      ? await this.db.category.findMany({
+          where: { userId, id: { in: categoryIds } },
+          select: { id: true, name: true, icon: true, color: true, archivedAt: true },
+        })
+      : [];
+    const categoryById = new Map(categories.map((category) => [category.id, category]));
+    const amounts: CategoryAmount[] = byCategory.flatMap((row) => {
+      const category = categoryById.get(row.categoryId);
+      if (!category) return [];
+      return [{
+        categoryId: category.id,
+        category: category.name,
+        icon: category.icon,
+        color: category.color,
+        archived: category.archivedAt !== null,
+        amount: row._sum.amount ?? zero(),
+      }];
+    }).sort((left, right) => right.amount.comparedTo(left.amount));
+
+    return { income, expense, transactionCount, incomeTransactionCount, expenseTransactionCount, categories: amounts, daily };
+  }
+
+  private async data(uid: string, month: string) {
+    const { year, month: monthNumber } = parseMonth(month);
+    const from = new Date(Date.UTC(year, monthNumber - 1, 1));
+    const to = new Date(Date.UTC(year, monthNumber, 1));
+    const tx = await this.db.transaction.findMany({
+      where: { userId: uid, deletedAt: null, transactionDate: { gte: from, lt: to } },
+      include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, type: true } } },
+      orderBy: [{ transactionDate: 'desc' }, { createdAt: 'desc' }],
+    });
+    const income = tx.filter((item) => item.type === TransactionType.INCOME).reduce((sum, item) => sum.plus(item.amount), zero());
+    const expense = tx.filter((item) => item.type === TransactionType.EXPENSE).reduce((sum, item) => sum.plus(item.amount), zero());
+    const by = new Map<string, Prisma.Decimal>();
+    tx.filter((item) => item.type === TransactionType.EXPENSE).forEach((item) => by.set(item.categoryId, (by.get(item.categoryId) ?? zero()).plus(item.amount)));
+    let plan;
+    try {
+      plan = await this.plans.get(uid, year, monthNumber);
+    } catch (error) {
+      if (!(error instanceof NotFoundException)) throw error;
+    }
+    const wallets = await this.db.wallet.findMany({
+      where: { userId: uid },
+      include: {
+        transactions: { where: { deletedAt: null }, select: { type: true, amount: true } },
+        outgoingTransfers: { where: { deletedAt: null }, select: { amount: true } },
+        incomingTransfers: { where: { deletedAt: null }, select: { amount: true } },
+      },
+    });
+    const walletBalances = wallets.map((wallet) => {
+      const walletIncome = wallet.transactions.filter((item) => item.type === TransactionType.INCOME).reduce((sum, item) => sum.plus(item.amount), zero());
+      const walletExpense = wallet.transactions.filter((item) => item.type === TransactionType.EXPENSE).reduce((sum, item) => sum.plus(item.amount), zero());
+      const incoming = wallet.incomingTransfers.reduce((sum, item) => sum.plus(item.amount), zero());
+      const outgoing = wallet.outgoingTransfers.reduce((sum, item) => sum.plus(item.amount), zero());
+      const balance = walletBalance(
+        moneyToMinorUnits(wallet.initialBalance.toFixed(2)),
+        moneyToMinorUnits(walletIncome.toFixed(2)),
+        moneyToMinorUnits(walletExpense.toFixed(2)),
+        moneyToMinorUnits(incoming.toFixed(2)),
+        moneyToMinorUnits(outgoing.toFixed(2)),
+      );
+      return { id: wallet.id, name: wallet.name, balance: minorUnitsToMoney(balance) };
+    });
+    const budgets = plan?.budgets ?? [];
+    const overspending = budgets.filter((budget) => budget.status === 'EXCEEDED' && budget.overspendingAmount !== '0.00');
+    const chart = budgets.map((budget) => ({ categoryId: budget.category.id, category: budget.category.name, planned: budget.plannedAmount, actual: budget.actualAmount }));
+    return { range: { year, month: monthNumber, from, to }, tx, income, expense, by, plan, walletBalances, budgets, overspending, chart };
+  }
+
+  async dashboard(uid: string, month: string) {
+    const data = await this.data(uid, month);
+    const plan = data.plan;
+    return {
+      month,
+      plannedIncome: plan?.plannedIncome ?? '0.00',
+      actualIncome: moneyText(data.income),
+      plannedAvailableMoney: plan?.plannedAvailableMoney ?? '0.00',
+      actualAvailableMoney: moneyText(data.income.plus(plan ? new Prisma.Decimal(plan.carryOver) : zero())),
+      actualExpense: moneyText(data.expense),
+      remainingCashFlow: moneyText(data.income.plus(plan ? new Prisma.Decimal(plan.carryOver) : zero()).minus(data.expense)),
+      totalExpenseAllocated: plan?.totalExpenseAllocated ?? '0.00',
+      plannedSaving: plan?.plannedSaving ?? '0.00',
+      totalAllocated: plan?.totalAllocated ?? '0.00',
+      unallocatedAmount: plan?.unallocatedAmount ?? '0.00',
+      budgets: data.budgets,
+      overspending: data.overspending,
+      unbudgetedExpenses: data.budgets.filter((budget) => budget.plannedAmount === '0.00' && budget.actualAmount !== '0.00'),
+      recentTransactions: data.tx.slice(0, 10).map((item) => ({ ...item, amount: moneyText(item.amount), transactionDate: dateKey(item.transactionDate) })),
+      chart: data.chart,
+      walletBalances: data.walletBalances,
+    };
+  }
+
+  async monthly(uid: string, month: string) {
+    return this.dashboard(uid, month);
+  }
+
+  async comparison(uid: string, month: string) {
+    const period = monthWindow(month);
+    const previous = monthWindow(addMonths(month, -1));
+    const [currentData, previousData] = await Promise.all([this.readPeriod(uid, period), this.readPeriod(uid, previous)]);
+    const currentByCategory = new Map(currentData.categories.map((item) => [item.categoryId, item]));
+    const previousByCategory = new Map(previousData.categories.map((item) => [item.categoryId, item]));
+    const ids = new Set([...currentByCategory.keys(), ...previousByCategory.keys()]);
+    const byCategory = [...ids].map((id) => {
+      const current = currentByCategory.get(id);
+      const before = previousByCategory.get(id);
+      const now = current?.amount ?? zero();
+      const old = before?.amount ?? zero();
+      return {
+        categoryId: id,
+        category: current?.category ?? before?.category ?? id,
+        currentExpense: moneyText(now),
+        previousExpense: moneyText(old),
+        isNew: old.eq(0) && now.gt(0),
+        isNoLongerUsed: now.eq(0) && old.gt(0),
+      };
+    });
+    const difference = currentData.expense.minus(previousData.expense);
+    return {
+      month,
+      previousMonth: addMonths(month, -1),
+      currentExpense: moneyText(currentData.expense),
+      previousExpense: moneyText(previousData.expense),
+      difference: moneyText(difference),
+      differencePercentage: previousData.expense.eq(0) ? null : Number(difference.times(100).dividedBy(previousData.expense).toFixed(2)),
+      comparisonStatus: previousData.expense.eq(0) ? (currentData.expense.eq(0) ? 'NO_SPENDING' : 'NEW_SPENDING') : 'COMPARED',
+      byCategory,
+    };
+  }
+
+  async analyticsComparison(uid: string, monthA: string, monthB: string, mode: AnalyticsComparisonMode, walletId?: string) {
+    await this.validateWallet(uid, walletId);
+    const windows = comparisonWindows(monthA, monthB, mode);
+    const [a, b] = await Promise.all([this.readPeriod(uid, windows.a, walletId), this.readPeriod(uid, windows.b, walletId)]);
+    const aById = new Map(a.categories.map((item) => [item.categoryId, item]));
+    const bById = new Map(b.categories.map((item) => [item.categoryId, item]));
+    const rows = [...new Set([...aById.keys(), ...bById.keys()])].map((id) => {
+      const left = aById.get(id);
+      const right = bById.get(id);
+      const amountA = left?.amount ?? zero();
+      const amountB = right?.amount ?? zero();
+      const difference = amountA.minus(amountB);
+      return {
+        categoryId: id,
+        category: left?.category ?? right?.category ?? id,
+        icon: left?.icon ?? right?.icon ?? null,
+        color: left?.color ?? right?.color ?? null,
+        archived: left?.archived ?? right?.archived ?? false,
+        expenseA: moneyText(amountA),
+        expenseB: moneyText(amountB),
+        difference: moneyText(difference),
+        differencePercentage: percent(difference, amountB),
+        isNew: amountB.eq(0) && amountA.gt(0),
+        isNoLongerUsed: amountA.eq(0) && amountB.gt(0),
+        contributionPercentage: null as string | null,
+      };
+    }).sort((left, right) => new Prisma.Decimal(right.expenseA).plus(right.expenseB).comparedTo(new Prisma.Decimal(left.expenseA).plus(left.expenseB)));
+
+    const difference = a.expense.minus(b.expense);
+    const contributionMeaningful = difference.abs().gte(new Prisma.Decimal(1));
+    for (const row of rows) {
+      if (contributionMeaningful) row.contributionPercentage = percent(new Prisma.Decimal(row.difference), difference);
+    }
+    const increasing = rows.filter((row) => new Prisma.Decimal(row.difference).gt(0)).sort((left, right) => new Prisma.Decimal(right.difference).comparedTo(new Prisma.Decimal(left.difference))).slice(0, 3);
+    const decreasing = rows.filter((row) => new Prisma.Decimal(row.difference).lt(0)).sort((left, right) => new Prisma.Decimal(left.difference).comparedTo(new Prisma.Decimal(right.difference))).slice(0, 3);
+    const direction = difference.gt(0) ? 'A_HIGHER' : difference.lt(0) ? 'A_LOWER' : 'EQUAL';
+    return {
+      mode,
+      monthA: windows.a,
+      monthB: windows.b,
+      comparable: windows.comparable,
+      currentExpense: moneyText(a.expense),
+      previousExpense: moneyText(b.expense),
+      difference: moneyText(difference),
+      differencePercentage: percent(difference, b.expense),
+      direction,
+      transactionCountA: a.expenseTransactionCount,
+      transactionCountB: b.expenseTransactionCount,
+      contributionMeaningful,
+      categories: rows,
+      topIncreasing: increasing,
+      topDecreasing: decreasing,
+    };
+  }
+
+  async trends(uid: string, months: number, walletId?: string) {
+    if (![3, 6, 12].includes(months)) throw new BadRequestException('INVALID_MONTH_RANGE');
+    await this.validateWallet(uid, walletId);
+    const today = businessDate();
+    const currentMonth = today.slice(0, 7);
+    const startMonth = addMonths(currentMonth, 1 - months);
+    const start = monthWindow(startMonth).from;
+    const end = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)) + 1));
+    const rows = await this.db.transaction.groupBy({
+      by: ['transactionDate', 'type'],
+      where: { userId: uid, deletedAt: null, transactionDate: { gte: start, lt: end }, ...(walletId ? { walletId } : {}) },
+      _sum: { amount: true },
+      _count: { _all: true },
+      orderBy: { transactionDate: 'asc' },
+    });
+    const result = new Map<string, { income: Prisma.Decimal; expense: Prisma.Decimal; incomeCount: number; expenseCount: number }>();
+    for (let index = 0; index < months; index++) {
+      result.set(addMonths(startMonth, index), { income: zero(), expense: zero(), incomeCount: 0, expenseCount: 0 });
+    }
+    for (const row of rows) {
+      const key = monthKey(row.transactionDate);
+      const item = result.get(key);
+      if (!item) continue;
+      if (row.type === TransactionType.INCOME) {
+        item.income = item.income.plus(row._sum.amount ?? zero());
+        item.incomeCount += row._count._all;
+      } else {
+        item.expense = item.expense.plus(row._sum.amount ?? zero());
+        item.expenseCount += row._count._all;
+      }
+    }
+    return {
+      months,
+      items: [...result.entries()].map(([month, item]) => ({
+        month,
+        income: moneyText(item.income),
+        expense: moneyText(item.expense),
+        netCashFlow: moneyText(item.income.minus(item.expense)),
+        incomeTransactionCount: item.incomeCount,
+        expenseTransactionCount: item.expenseCount,
+        complete: month < currentMonth,
+        periodLabel: month === currentMonth ? `01/${month.slice(5)}–${today.slice(8, 10)}/${month.slice(0, 4)}` : `01/${month.slice(5)}–${new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()}/${month.slice(0, 4)}`,
+      })),
+    };
+  }
+
+  async dailySpending(uid: string, month: string, walletId?: string) {
+    await this.validateWallet(uid, walletId);
+    const period = monthWindow(month);
+    const summary = await this.readPeriod(uid, period, walletId);
+    const today = businessDate();
+    const elapsedDays = period.dayCount;
+    const averageDailyExpense = elapsedDays ? summary.expense.div(elapsedDays) : zero();
+    const daysWithExpense = [...summary.daily.values()].filter((day) => day.expense.gt(0)).length;
+    const averageRecordedDayExpense = daysWithExpense ? summary.expense.div(daysWithExpense) : zero();
+    const days = Array.from({ length: period.daysInMonth }, (_, index) => {
+      const day = index + 1;
+      const date = `${month}-${String(day).padStart(2, '0')}`;
+      const recorded = summary.daily.get(date);
+      const future = date > today;
+      const amount = recorded?.expense ?? zero();
+      return {
+        date,
+        amount: moneyText(amount),
+        transactionCount: recorded?.expenseCount ?? 0,
+        state: future ? 'future' : amount.gt(0) ? 'recorded' : 'unrecorded',
+        highSpending: daysWithExpense >= 5 && averageRecordedDayExpense.gt(0) && amount.gte(averageRecordedDayExpense.mul('2.5')),
+      };
+    });
+    const highest = days.filter((day) => day.state === 'recorded').sort((left, right) => new Prisma.Decimal(right.amount).comparedTo(new Prisma.Decimal(left.amount)))[0] ?? null;
+    return {
+      month,
+      daysInMonth: period.daysInMonth,
+      elapsedDays,
+      periodStatus: period.status,
+      totalExpense: moneyText(summary.expense),
+      averageDailyExpense: moneyText(averageDailyExpense),
+      averageMethod: period.status === 'current' ? 'elapsed_calendar_days' : period.status === 'complete' ? 'full_calendar_month' : 'not_started',
+      daysWithExpense,
+      daysWithoutRecordedExpense: Math.max(0, elapsedDays - daysWithExpense),
+      highSpendingMethod: 'Ngày có chi ít nhất gấp 2,5 lần trung bình của các ngày có chi; chỉ đánh dấu khi tháng có ít nhất 5 ngày chi được ghi nhận.',
+      highestSpendingDay: highest,
+      days,
+    };
+  }
+
+  async categoryDistribution(uid: string, month: string, walletId?: string) {
+    await this.validateWallet(uid, walletId);
+    const period = monthWindow(month);
+    const summary = await this.readPeriod(uid, period, walletId);
+    const items = summary.categories.map((item) => ({
+      categoryId: item.categoryId,
+      category: item.category,
+      icon: item.icon,
+      color: item.color,
+      archived: item.archived,
+      amount: moneyText(item.amount),
+      percentage: percent(item.amount, summary.expense) ?? '0.0',
+    }));
+    const top = items.slice(0, 5);
+    const remaining = summary.categories.slice(5);
+    const remainingAmount = remaining.reduce((sum, item) => sum.plus(item.amount), zero());
+    const donutItems = [...top.map((item) => ({ ...item, categoryIds: [item.categoryId], isOther: false }))];
+    if (remaining.length) {
+      donutItems.push({
+        categoryId: 'other',
+        category: 'Danh mục khác',
+        icon: null,
+        color: null,
+        archived: false,
+        amount: moneyText(remainingAmount),
+        percentage: percent(remainingAmount, summary.expense) ?? '0.0',
+        categoryIds: remaining.map((item) => item.categoryId),
+        isOther: true,
+      });
+    }
+    return { month, totalExpense: moneyText(summary.expense), items, donutItems };
+  }
+
+  async drilldownTransactions(
+    uid: string,
+    fromDate: string,
+    toDate: string,
+    categoryIds: string[],
+    walletId?: string,
+    page = 1,
+    pageSize = 20,
+  ) {
+    await this.validateWallet(uid, walletId);
+    const from = calendarDate(fromDate);
+    const end = calendarDate(toDate);
+    if (from > end || (end.getTime() - from.getTime()) / 86_400_000 > 366) throw new BadRequestException('INVALID_DATE_RANGE');
+    const ids = [...new Set(categoryIds.filter(Boolean))];
+    if (ids.length > 50) throw new BadRequestException('TOO_MANY_CATEGORIES');
+    if (ids.length) {
+      const owned = await this.db.category.count({ where: { userId: uid, id: { in: ids }, type: 'EXPENSE' } });
+      if (owned !== ids.length) throw new NotFoundException('NOT_FOUND');
+    }
+    const safePage = Number.isInteger(page) && page > 0 ? page : 1;
+    const safePageSize = Number.isInteger(pageSize) ? Math.min(100, Math.max(1, pageSize)) : 20;
+    const where: Prisma.TransactionWhereInput = {
+      userId: uid,
+      deletedAt: null,
+      type: TransactionType.EXPENSE,
+      transactionDate: { gte: from, lt: new Date(end.getTime() + 86_400_000) },
+      ...(ids.length ? { categoryId: { in: ids } } : {}),
+      ...(walletId ? { walletId } : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.db.transaction.findMany({
+        where,
+        include: {
+          wallet: { select: { id: true, name: true } },
+          category: { select: { id: true, name: true, icon: true, color: true, archivedAt: true } },
+        },
+        orderBy: [{ transactionDate: 'desc' }, { createdAt: 'desc' }],
+        skip: (safePage - 1) * safePageSize,
+        take: safePageSize,
+      }),
+      this.db.transaction.count({ where }),
+    ]);
+    return {
+      items: rows.map((item) => ({
+        id: item.id,
+        date: dateKey(item.transactionDate),
+        amount: moneyText(item.amount),
+        note: item.note,
+        walletId: item.wallet.id,
+        wallet: item.wallet.name,
+        categoryId: item.category.id,
+        category: item.category.name,
+        icon: item.category.icon,
+        color: item.category.color,
+        archivedCategory: item.category.archivedAt !== null,
+      })),
+      page: safePage,
+      pageSize: safePageSize,
+      total,
+    };
+  }
+
+  async wrapped(uid: string, month: string) {
+    const selected = monthWindow(month);
+    const previousMonth = addMonths(month, -1);
+    const compareMode: AnalyticsComparisonMode = selected.status === 'current' ? 'same_period' : 'full_month';
+    const comparison = comparisonWindows(month, previousMonth, compareMode);
+    const [current, previous] = await Promise.all([
+      this.readPeriod(uid, selected),
+      this.readPeriod(uid, comparison.b),
+    ]);
+    const totalExpense = current.expense;
+    const totalIncome = current.income;
+    const netCashFlow = totalIncome.minus(totalExpense);
+    const activeDays = [...current.daily.values()].filter((day) => day.count > 0).length;
+    const expenseDays = [...current.daily.values()].filter((day) => day.expense.gt(0)).length;
+    const daysWithoutRecordedExpense = Math.max(0, selected.dayCount - expenseDays);
+    const dailyAverage = selected.dayCount ? totalExpense.div(selected.dayCount) : zero();
+    const categoryA = new Map(current.categories.map((item) => [item.categoryId, item]));
+    const categoryB = new Map(previous.categories.map((item) => [item.categoryId, item]));
+    const allCategoryIds = new Set([...categoryA.keys(), ...categoryB.keys()]);
+    const categoryChanges = [...allCategoryIds].map((id) => {
+      const now = categoryA.get(id);
+      const before = categoryB.get(id);
+      const currentAmount = now?.amount ?? zero();
+      const previousAmount = before?.amount ?? zero();
+      return {
+        categoryId: id,
+        category: now?.category ?? before?.category ?? id,
+        icon: now?.icon ?? before?.icon ?? null,
+        color: now?.color ?? before?.color ?? null,
+        currentExpense: moneyText(currentAmount),
+        previousExpense: moneyText(previousAmount),
+        difference: moneyText(currentAmount.minus(previousAmount)),
+        delta: currentAmount.minus(previousAmount),
+      };
+    });
+    const categoryChangesSorted = [...categoryChanges].sort((left, right) => right.delta.abs().comparedTo(left.delta.abs()));
+    const strongestCategoryChange = categoryChangesSorted[0] ?? null;
+    const peakDate = [...current.daily.entries()]
+      .filter(([, value]) => value.expense.gt(0))
+      .sort((left, right) => right[1].expense.comparedTo(left[1].expense))[0];
+    const peakDay = peakDate ? {
+      date: peakDate[0],
+      amount: moneyText(peakDate[1].expense),
+      transactionCount: peakDate[1].expenseCount,
+    } : null;
+    const peakTransactions = peakDate ? await this.db.transaction.findMany({
+      where: { userId: uid, deletedAt: null, type: TransactionType.EXPENSE, transactionDate: new Date(`${peakDate[0]}T00:00:00.000Z`) },
+      include: { wallet: { select: { id: true, name: true } }, category: { select: { id: true, name: true, icon: true, color: true } } },
+      orderBy: [{ amount: 'desc' }, { createdAt: 'desc' }],
+      take: 3,
+    }) : [];
+    let weekendDays = 0;
+    let weekdayDays = 0;
+    for (let day = 1; day <= selected.dayCount; day++) {
+      const date = `${month}-${String(day).padStart(2, '0')}`;
+      const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
+      if (weekday === 0 || weekday === 6) {
+        weekendDays++;
+      } else {
+        weekdayDays++;
+      }
+    }
+    // Prisma Decimal is immutable; reduce the calendar totals without losing cents.
+    const weekendTotal = [...current.daily.entries()].filter(([date]) => {
+      const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
+      return weekday === 0 || weekday === 6;
+    }).reduce((sum, [, day]) => sum.plus(day.expense), zero());
+    const weekdayTotal = [...current.daily.entries()].filter(([date]) => {
+      const weekday = new Date(`${date}T00:00:00.000Z`).getUTCDay();
+      return weekday !== 0 && weekday !== 6;
+    }).reduce((sum, [, day]) => sum.plus(day.expense), zero());
+    const totalDifference = totalExpense.minus(previous.expense);
+    const allocations = await this.db.monthlyPlan.findUnique({
+      where: { userId_year_month: { userId: uid, year: selected.year, month: selected.monthNumber } },
+      include: { allocations: { include: { category: { select: { id: true, name: true } } } } },
+    });
+    const plannedByCategory = new Map(allocations?.allocations.map((item) => [item.categoryId, item.plannedAmount]) ?? []);
+    const hasBudgets = Boolean(allocations?.allocations.length);
+    const allSpendingWithinBudget = hasBudgets && current.categories.every((item) => item.amount.lte(plannedByCategory.get(item.categoryId) ?? zero()));
+    const oneCategoryWithinBudget = current.categories.some((item) => {
+      const planned = plannedByCategory.get(item.categoryId);
+      return Boolean(planned && item.amount.gt(0) && item.amount.lte(planned));
+    });
+    const reducedCategory = categoryChanges.some((item) => item.delta.lt(0) && new Prisma.Decimal(item.previousExpense).gt(0));
+    const badges = [
+      { id: 'logged-ten-days', name: 'Ghi chép đều tay', description: 'Bạn đã ghi nhận hoạt động tài chính trong nhiều ngày.', condition: 'Có giao dịch thu hoặc chi ở ít nhất 10 ngày khác nhau.', achieved: activeDays >= 10, progress: `${Math.min(activeDays, 10)}/10 ngày` },
+      { id: 'within-budget', name: 'Bám sát ngân sách', description: 'Các khoản chi đã ghi nhận nằm trong các hạn mức đã lập.', condition: 'Có kế hoạch ngân sách và mọi danh mục chi đều không vượt hạn mức.', achieved: allSpendingWithinBudget, progress: hasBudgets ? (allSpendingWithinBudget ? 'Đạt' : 'Có khoản vượt hoặc chưa lập ngân sách') : 'Chưa có kế hoạch ngân sách' },
+      { id: 'category-within-budget', name: 'Một danh mục trong hạn mức', description: 'Ít nhất một danh mục có chi tiêu nằm trong ngân sách.', condition: 'Có ít nhất một danh mục đã lập ngân sách, có chi tiêu và không vượt hạn mức.', achieved: oneCategoryWithinBudget, progress: oneCategoryWithinBudget ? 'Đạt' : 'Chưa có danh mục phù hợp' },
+      { id: 'positive-cash-flow', name: 'Dòng tiền dương', description: 'Thu nhập ghi nhận trong kỳ lớn hơn chi tiêu ghi nhận.', condition: 'Tổng thu nhập thực tế lớn hơn tổng chi tiêu thực tế.', achieved: totalIncome.gt(0) && netCashFlow.gt(0), progress: moneyText(netCashFlow) },
+      { id: 'lower-category-spend', name: 'Thay đổi ở một danh mục', description: 'Có ít nhất một danh mục ghi nhận mức chi thấp hơn kỳ trước.', condition: 'Một danh mục có chi tiêu kỳ trước lớn hơn 0 và kỳ này giảm xuống.', achieved: reducedCategory, progress: reducedCategory ? 'Đạt' : 'Chưa có mức giảm để so sánh' },
+    ];
+    const topCategories = current.categories.slice(0, 3).map((item) => ({
+      categoryId: item.categoryId,
+      category: item.category,
+      icon: item.icon,
+      color: item.color,
+      archived: item.archived,
+      amount: moneyText(item.amount),
+      percentage: percent(item.amount, totalExpense) ?? '0.0',
+    }));
+    const changes = categoryChangesSorted.map(({ delta: _delta, ...item }) => item);
+    const topChange = changes.find((item) => new Prisma.Decimal(item.difference).gt(0)) ?? null;
+    const lowerChange = changes.find((item) => new Prisma.Decimal(item.difference).lt(0)) ?? null;
+    const monthlyInsight = totalDifference.gt(0)
+      ? `Chi tiêu ghi nhận cao hơn tháng trước ${moneyText(totalDifference)}${topChange ? `; thay đổi tăng lớn nhất ở ${topChange.category} (${moneyText(new Prisma.Decimal(topChange.difference))}).` : '.'}`
+      : totalDifference.lt(0)
+        ? `Chi tiêu ghi nhận thấp hơn tháng trước ${moneyText(totalDifference.abs())}${lowerChange ? `; mức giảm lớn nhất ở ${lowerChange.category} (${moneyText(new Prisma.Decimal(lowerChange.difference).abs())}).` : '.'}`
+        : previous.expense.eq(0) ? 'Chưa có chi tiêu kỳ trước để so sánh.' : 'Tổng chi tiêu ghi nhận bằng kỳ trước.';
+
+    return {
+      month,
+      previousMonth,
+      period: { label: selected.label, dayCount: selected.dayCount, daysInMonth: selected.daysInMonth, complete: selected.complete, future: selected.future },
+      summary: {
+        totalIncome: moneyText(totalIncome),
+        totalExpense: moneyText(totalExpense),
+        netCashFlow: moneyText(netCashFlow),
+        transactionCount: current.transactionCount,
+        incomeTransactionCount: current.incomeTransactionCount,
+        expenseTransactionCount: current.expenseTransactionCount,
+        previousExpense: moneyText(previous.expense),
+        expenseDifference: moneyText(totalDifference),
+        expenseDifferencePercentage: percent(totalDifference, previous.expense),
+        comparisonMode: compareMode,
+      },
+      categories: { top: topCategories, all: changes },
+      peakDay: peakDay ? {
+        ...peakDay,
+        topTransactions: peakTransactions.map((item) => ({
+          id: item.id,
+          amount: moneyText(item.amount),
+          date: dateKey(item.transactionDate),
+          note: item.note,
+          wallet: item.wallet.name,
+          walletId: item.wallet.id,
+          category: item.category.name,
+          categoryId: item.category.id,
+          icon: item.category.icon,
+          color: item.category.color,
+        })),
+      } : null,
+      habits: {
+        averageDailyExpense: moneyText(dailyAverage),
+        averageBasis: selected.status === 'current' ? 'elapsed_calendar_days' : selected.status === 'complete' ? 'full_calendar_month' : 'not_started',
+        daysWithRecordedExpense: expenseDays,
+        daysWithRecordedActivity: activeDays,
+        daysWithoutRecordedExpense,
+        weekend: { totalExpense: moneyText(weekendTotal), days: weekendDays, averagePerDay: weekendDays ? moneyText(weekendTotal.div(weekendDays)) : '0.00' },
+        weekdays: { totalExpense: moneyText(weekdayTotal), days: weekdayDays, averagePerDay: weekdayDays ? moneyText(weekdayTotal.div(weekdayDays)) : '0.00' },
+      },
+      strongestCategoryChange: strongestCategoryChange ? {
+        categoryId: strongestCategoryChange.categoryId,
+        category: strongestCategoryChange.category,
+        difference: strongestCategoryChange.difference,
+        direction: strongestCategoryChange.delta.gt(0) ? 'higher' : strongestCategoryChange.delta.lt(0) ? 'lower' : 'same',
+      } : null,
+      insight: monthlyInsight,
+      badges,
+      savings: {
+        plannedSaving: allocations ? moneyText(allocations.plannedSaving) : '0.00',
+        actualSavingsAvailable: false,
+        note: 'Ứng dụng chưa có sổ ghi nhận tiết kiệm thực tế; khoản dự kiến không được tính là đã tiết kiệm.',
+      },
+    };
+  }
+
+  async financialMap(uid: string, month: string) {
+    const period = monthWindow(month);
+    const [data, transactions] = await Promise.all([
+      this.readPeriod(uid, period),
+      this.db.transaction.findMany({
+        where: { userId: uid, deletedAt: null, transactionDate: { gte: period.from, lt: period.to } },
+        select: { id: true, type: true, amount: true, transactionDate: true, note: true, category: { select: { name: true } } },
+        orderBy: [{ transactionDate: 'asc' }, { createdAt: 'asc' }],
+      }),
+    ]);
+    const now = businessDate();
+    const current = month === now.slice(0, 7);
+    const elapsed = period.dayCount || 1;
+    const remainingDays = current ? Math.max(0, period.daysInMonth - elapsed) : 0;
+    const daily = data.expense.div(elapsed);
+    const projected = data.expense.plus(current ? daily.mul(remainingDays) : zero());
+    const plan = await this.db.monthlyPlan.findUnique({ where: { userId_year_month: { userId: uid, year: period.year, month: period.monthNumber } } });
+    const expected = plan ? plan.plannedIncome.plus(plan.carryOver) : data.income;
+    const wallets = await this.db.wallet.findMany({
+      where: { userId: uid },
+      include: { transactions: { where: { deletedAt: null }, select: { type: true, amount: true } }, outgoingTransfers: { where: { deletedAt: null }, select: { amount: true } }, incomingTransfers: { where: { deletedAt: null }, select: { amount: true } } },
+    });
+    const walletTotal = wallets.reduce((sum, wallet) => {
+      const income = wallet.transactions.filter((item) => item.type === TransactionType.INCOME).reduce((value, item) => value.plus(item.amount), zero());
+      const expense = wallet.transactions.filter((item) => item.type === TransactionType.EXPENSE).reduce((value, item) => value.plus(item.amount), zero());
+      const incoming = wallet.incomingTransfers.reduce((value, item) => value.plus(item.amount), zero());
+      const outgoing = wallet.outgoingTransfers.reduce((value, item) => value.plus(item.amount), zero());
+      return sum.plus(minorUnitsToMoney(walletBalance(moneyToMinorUnits(wallet.initialBalance.toFixed(2)), moneyToMinorUnits(income.toFixed(2)), moneyToMinorUnits(expense.toFixed(2)), moneyToMinorUnits(incoming.toFixed(2)), moneyToMinorUnits(outgoing.toFixed(2)))));
+    }, zero());
+    return {
+      month,
+      daysInMonth: period.daysInMonth,
+      elapsedDays: period.dayCount,
+      remainingDays,
+      actualIncome: moneyText(data.income),
+      actualExpense: moneyText(data.expense),
+      projectedExpense: moneyText(projected),
+      budgetedIncome: moneyText(expected),
+      projectedCashFlow: moneyText(expected.minus(projected)),
+      walletTotal: moneyText(walletTotal),
+      dailyExpensePace: moneyText(daily),
+      overspendPercentage: expected.gt(0) ? Number(projected.minus(expected).mul(100).div(expected).toFixed(1)) : null,
+      plannedSaving: plan ? moneyText(plan.plannedSaving) : '0.00',
+      savingProgress: moneyText(data.income.minus(data.expense)),
+      transactions: transactions.map((item) => ({ id: item.id, type: item.type, amount: moneyText(item.amount), date: dateKey(item.transactionDate), description: item.note, category: item.category.name })),
+    };
+  }
+
+  async simulate(uid: string, month: string, amountText: string) {
+    const data = await this.financialMap(uid, month);
+    const amount = new Prisma.Decimal(amountText);
+    if (!amount.isFinite() || amount.lte(0) || amount.decimalPlaces() > 2) throw new BadRequestException('INVALID_AMOUNT');
+    const projected = new Prisma.Decimal(data.projectedCashFlow);
+    const after = projected.minus(amount);
+    const saving = new Prisma.Decimal(data.plannedSaving);
+    const pace = new Prisma.Decimal(data.dailyExpensePace);
+    const delay = after.gte(saving) ? 0 : pace.gt(0) ? Math.ceil(saving.minus(after).div(pace).toNumber()) : null;
+    return { purchaseAmount: moneyText(amount), projectedCashBefore: moneyText(projected), projectedCashAfter: moneyText(after), plannedSaving: data.plannedSaving, goalDelayDays: delay };
+  }
 }

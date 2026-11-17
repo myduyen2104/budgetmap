@@ -17,7 +17,7 @@ for(const route of [...publicRoutes,...protectedRoutes]) test('accessibility '+r
   page.on('response',r=>{if(r.url().startsWith(apiURL) && r.status()>=500)serverErrors.push(`${r.status()} ${r.url()}`);});
   if(protectedRoutes.includes(route)) await loginThroughUI(page);
   await page.goto(route);await page.waitForLoadState('networkidle');
-  await expect(page).toHaveURL(new RegExp(route+'/?$'));await expect(page).toHaveTitle('BudgetMap');
+  expect(new URL(page.url()).pathname).toBe(route);await expect(page).toHaveTitle('BudgetMap');
   expect(serverErrors,'Protected pages must load real data, not a server-error screen').toEqual([]);
   await scan(page);
 });
@@ -61,18 +61,20 @@ test('mobile analysis comparison follows the active theme instead of a fixed bro
   await page.setViewportSize({width:393,height:852});
   await loginThroughUI(page);
   await page.goto('/analysis');
-  const comparison=page.locator('.analysis-page > .analysis-compare.card');
+  const comparison=page.locator('.analytics-page > .analytics-comparison-card');
   await expect(comparison).toBeVisible();
   const surfaces=await comparison.evaluate((element)=>{
     const root=document.documentElement;
+    element.style.setProperty('transition','none','important');
     const read=()=>({
-      background:getComputedStyle(element).backgroundImage,
+      background:getComputedStyle(element).backgroundColor,
       color:getComputedStyle(element).color,
     });
     root.style.setProperty('--theme-primary-soft','#fff3ec');
-    root.style.setProperty('--theme-surface','#ffffff');
+    root.style.setProperty('--theme-surface','#fffaf7');
     const orange=read();
     root.style.setProperty('--theme-primary-soft','#eef5ff');
+    root.style.setProperty('--theme-surface','#f5f9ff');
     const blue=read();
     root.style.setProperty('--theme-primary-soft','#262b31');
     root.style.setProperty('--theme-surface','#1a1d21');

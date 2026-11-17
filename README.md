@@ -37,9 +37,10 @@ BudgetMap must answer both questions: how much money the user has left according
 - Income/expense transactions: create, filter, paginate, edit, and soft-delete.
 - Transfers between two active wallets owned by the same user.
 - Monthly plans with planned income, carry-over, planned saving, and expense budgets.
-- Dashboard, budget status, overspending, charts, and monthly analysis.
+- Dashboard, budget status, overspending, charts, and monthly analysis with wallet filtering, same-period/full-month comparison, category movers and transaction drilldown, 3/6/12-month income/expense/net-flow trends, daily spending heatmap, and spending distribution.
+- BudgetMap Wrapped: eight data-backed monthly story cards, clearly conditioned badges, and a local PNG export with an option to hide amounts.
 
-Not included are recurring transactions, plan copying, password reset, CSV export, bank synchronization, OCR, AI assistant, multi-currency, shared wallets, native mobile apps, and offline mode. See `docs/MVP-SCOPE.md`.
+Not included are recurring transactions, plan copying, password reset, CSV export, bank synchronization, OCR, AI assistant, multi-currency, shared wallets, native mobile apps, offline mode, and actual-savings tracking. Wrapped therefore does not award a savings badge from planned amounts. See `docs/MVP-SCOPE.md` and [Analytics and Wrapped](docs/ANALYTICS-WRAPPED.md).
 
 ## Staging deployment
 

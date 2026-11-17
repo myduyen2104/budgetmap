@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { PrismaService } from '../../apps/api/src/prisma.service.js';
+import { InsightsService } from '../../apps/api/src/insights.service.js';
+import { MonthlyPlansService } from '../../apps/api/src/monthly-plans.service.js';
+import { TransactionsService } from '../../apps/api/src/transactions.service.js';
+
+async function main() {
+  const db = new PrismaService();
+  await db.$connect();
+  const stamp = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+  const users: string[] = [];
+  try {
+    const user = await db.user.create({ data: { email: `analytics-${stamp}@test.local`, passwordHash: 'test-only' } });
+    const otherUser = await db.user.create({ data: { email: `analytics-other-${stamp}@test.local`, passwordHash: 'test-only' } });
+    users.push(user.id, otherUser.id);
+    const wallet = await db.wallet.create({ data: { userId: user.id, name: 'Main', type: 'cash', initialBalance: '100.00' } });
+    const secondaryWallet = await db.wallet.create({ data: { userId: user.id, name: 'Bank', type: 'bank', initialBalance: '0.00' } });
+    const otherWallet = await db.wallet.create({ data: { userId: otherUser.id, name: 'Other', type: 'cash', initialBalance: '0.00' } });
+    const incomeCategory = await db.category.create({ data: { userId: user.id, name: 'Salary', type: 'INCOME' } });
+    const food = await db.category.create({ data: { userId: user.id, name: 'Food', type: 'EXPENSE', icon: 'fi-rr-utensils', color: '#45a38b' } });
+    const shopping = await db.category.create({ data: { userId: user.id, name: 'Shopping', type: 'EXPENSE', icon: 'fi-rr-shopping-bag', color: '#e39b61' } });
+    const health = await db.category.create({ data: { userId: user.id, name: 'Health', type: 'EXPENSE' } });
+    const travel = await db.category.create({ data: { userId: user.id, name: 'Travel', type: 'EXPENSE' } });
+    const housing = await db.category.create({ data: { userId: user.id, name: 'Housing', type: 'EXPENSE' } });
+    const otherCategory = await db.category.create({ data: { userId: otherUser.id, name: 'Other expense', type: 'EXPENSE' } });
+    const plans = new MonthlyPlansService(db);
+    const transactions = new TransactionsService(db);
+    const insights = new InsightsService(db, plans);
+
+    await plans.put(user.id, 2026, 10, { plannedIncome: '20000.00', carryOver: '0.00', plannedSaving: '500.00' });
+    await plans.allocations(user.id, 2026, 10, { allocations: [
+      { categoryId: food.id, plannedAmount: '4500.00' },
+      { categoryId: shopping.id, plannedAmount: '2000.00' },
+      { categoryId: health.id, plannedAmount: '250.00' },
+      { categoryId: travel.id, plannedAmount: '500.00' },
+      { categoryId: housing.id, plannedAmount: '5000.00' },
+    ] });
+
+    await transactions.create(user.id, { type: 'INCOME', amount: '6000.00', walletId: wallet.id, categoryId: incomeCategory.id, transactionDate: '2026-10-01' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1000.00', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-10-01' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1000.00', walletId: secondaryWallet.id, categoryId: shopping.id, transactionDate: '2026-10-10' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1.00', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-10-12' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1.00', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-10-20' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '200.00', walletId: wallet.id, categoryId: health.id, transactionDate: '2026-10-03' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '450.00', walletId: wallet.id, categoryId: travel.id, transactionDate: '2026-10-05' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '3000.00', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-10-31' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '4000.00', walletId: wallet.id, categoryId: housing.id, transactionDate: '2026-10-31' });
+    await transactions.create(user.id, { type: 'INCOME', amount: '3000.00', walletId: wallet.id, categoryId: incomeCategory.id, transactionDate: '2026-09-02' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '1000.25', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-09-01' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '2000.00', walletId: wallet.id, categoryId: food.id, transactionDate: '2026-09-25' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '500.00', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-09-30' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '300.00', walletId: wallet.id, categoryId: health.id, transactionDate: '2026-09-03' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '500.00', walletId: wallet.id, categoryId: travel.id, transactionDate: '2026-09-04' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '6000.00', walletId: wallet.id, categoryId: housing.id, transactionDate: '2026-09-05' });
+    const deleted = await transactions.create(user.id, { type: 'EXPENSE', amount: '99999.99', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-09-11' });
+    await transactions.remove(user.id, deleted.id);
+    await transactions.create(user.id, { type: 'INCOME', amount: '5000.00', walletId: wallet.id, categoryId: incomeCategory.id, transactionDate: '2026-11-03' });
+    await transactions.create(user.id, { type: 'EXPENSE', amount: '110.75', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-11-05' });
+    await transactions.create(otherUser.id, { type: 'EXPENSE', amount: '888888.00', walletId: otherWallet.id, categoryId: otherCategory.id, transactionDate: '2026-10-03' });
+
+    await db.walletTransfer.create({ data: { userId: user.id, sourceWalletId: wallet.id, destinationWalletId: secondaryWallet.id, amount: '12345.00', transferDate: new Date('2026-10-12T00:00:00.000Z') } });
+    await db.category.update({ where: { id: food.id }, data: { archivedAt: new Date('2026-11-01T00:00:00.000Z') } });
+
+    const samePeriod = await insights.analyticsComparison(user.id, '2026-10', '2026-09', 'same_period');
+    assert.equal(samePeriod.monthA.dayCount, 30);
+    assert.equal(samePeriod.monthB.dayCount, 30);
+    assert.equal(samePeriod.currentExpense, '2652.00');
+    assert.equal(samePeriod.previousExpense, '10300.25');
+    assert.equal(samePeriod.direction, 'A_LOWER');
+    assert.equal(samePeriod.categories.find((row) => row.categoryId === food.id)?.archived, true);
+
+    const fullMonth = await insights.analyticsComparison(user.id, '2026-10', '2026-09', 'full_month');
+    assert.equal(fullMonth.currentExpense, '9652.00');
+    assert.equal(fullMonth.previousExpense, '10300.25');
+    assert.equal(fullMonth.transactionCountA, 8);
+    assert.equal(fullMonth.topIncreasing[0].categoryId, food.id);
+    assert.equal(fullMonth.topIncreasing[0].difference, '1001.75');
+    assert.equal(fullMonth.topDecreasing[0].categoryId, housing.id);
+    assert.equal(fullMonth.topDecreasing[0].difference, '-2000.00');
+
+    const walletOnly = await insights.analyticsComparison(user.id, '2026-10', '2026-09', 'full_month', secondaryWallet.id);
+    assert.equal(walletOnly.currentExpense, '1000.00');
+    assert.equal(walletOnly.previousExpense, '0.00');
+    await assert.rejects(() => insights.analyticsComparison(user.id, '2026-10', '2026-09', 'full_month', otherWallet.id));
+
+    const trend = await insights.trends(user.id, 3);
+    assert.deepEqual(trend.items.map((item) => item.month), ['2026-09', '2026-10', '2026-11']);
+    assert.equal(trend.items[0].expense, '10300.25');
+    assert.equal(trend.items[1].netCashFlow, '-3652.00');
+    assert.equal(trend.items[2].expense, '110.75');
+
+    const daily = await insights.dailySpending(user.id, '2026-10');
+    assert.equal(daily.totalExpense, '9652.00');
+    assert.equal(daily.daysWithExpense, 7);
+    assert.equal(daily.daysWithoutRecordedExpense, 24);
+    assert.equal(daily.days.find((day) => day.date === '2026-10-31')?.amount, '7000.00');
+    assert.equal(daily.days.find((day) => day.date === '2026-10-31')?.state, 'recorded');
+    assert.equal(daily.days.find((day) => day.date === '2026-10-31')?.highSpending, true);
+    assert.equal(daily.days.find((day) => day.date === '2026-10-12')?.highSpending, false);
+
+    const distribution = await insights.categoryDistribution(user.id, '2026-10');
+    assert.equal(distribution.totalExpense, '9652.00');
+    assert.equal(distribution.items[0].categoryId, food.id);
+    assert.equal(distribution.items[0].percentage, '41.5');
+
+    const details = await insights.drilldownTransactions(user.id, '2026-10-01', '2026-10-31', [food.id], undefined, 1, 1);
+    assert.equal(details.total, 4);
+    assert.equal(details.items.length, 1);
+    assert.equal(details.pageSize, 1);
+    assert.equal(details.items[0].category, 'Food');
+    assert.equal(details.items[0].archivedCategory, true);
+
+    const wrapped = await insights.wrapped(user.id, '2026-10');
+    assert.equal(wrapped.summary.totalIncome, '6000.00');
+    assert.equal(wrapped.summary.totalExpense, '9652.00');
+    assert.equal(wrapped.summary.netCashFlow, '-3652.00');
+    assert.equal(wrapped.summary.transactionCount, 9);
+    assert.equal(wrapped.peakDay?.date, '2026-10-31');
+    assert.equal(wrapped.peakDay?.topTransactions[0].amount, '4000.00');
+    assert.equal(wrapped.categories.top[0].categoryId, food.id);
+    assert.equal(wrapped.badges.find((badge) => badge.id === 'within-budget')?.achieved, true);
+    assert.equal(wrapped.savings.actualSavingsAvailable, false);
+    assert.match(wrapped.insight, /Housing \(2000\.00\)/);
+
+    const changingExpense = await transactions.create(user.id, { type: 'EXPENSE', amount: '20.00', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-10-03' });
+    assert.equal((await insights.wrapped(user.id, '2026-10')).summary.totalExpense, '9672.00');
+    await transactions.update(user.id, changingExpense.id, { type: 'EXPENSE', amount: '25.50', walletId: wallet.id, categoryId: shopping.id, transactionDate: '2026-10-03' });
+    assert.equal((await insights.wrapped(user.id, '2026-10')).summary.totalExpense, '9677.50');
+    await transactions.remove(user.id, changingExpense.id);
+    assert.equal((await insights.wrapped(user.id, '2026-10')).summary.totalExpense, '9652.00');
+
+    console.log('integration analytics: PASS');
+  } finally {
+    for (const userId of users) {
+      await db.transaction.deleteMany({ where: { userId } });
+      await db.walletTransfer.deleteMany({ where: { userId } });
+      await db.monthlyBudgetAllocation.deleteMany({ where: { monthlyPlan: { userId } } });
+      await db.monthlyPlan.deleteMany({ where: { userId } });
+      await db.wallet.deleteMany({ where: { userId } });
+      await db.category.deleteMany({ where: { userId } });
+      await db.user.deleteMany({ where: { id: userId } });
+    }
+    await db.$disconnect();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

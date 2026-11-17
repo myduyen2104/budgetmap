@@ -82,12 +82,21 @@
 
 ## Monthly Analysis
 
-- Purpose: understand a selected month and its change from prior month.
-- Main information: planned/actual values, remaining cash flow, category planned/actual/remaining/usage/status, current versus previous expense.
-- Main actions: select month, compare previous month.
+- Purpose: understand income, spending and change across selected periods.
+- Main information: selected-period totals and category movers, transaction counts, category drilldown, 3/6/12-month income/expense/net-flow trend, daily spending heatmap, and category spending distribution.
+- Main actions: select both months, switch same-period/full-month comparison, swap months, filter by wallet, inspect category transactions, open a transaction for editing, and open Wrapped.
 - Empty state: no plan or no transactions.
-- Error state: report query failure.
-- Data dependency: monthly plan, transactions, wallets, categories.
+- Error state: analytics request failure or unavailable comparison window.
+- Data dependency: transactions, wallets and categories; planned amounts remain part of the existing monthly plan view.
+
+## BudgetMap Wrapped
+
+- Purpose: review a month through a short, shareable story.
+- Main information: cash-flow summary, spending comparisons, top categories, peak spending day, calendar habits, category changes, and earned/unearned badges with their conditions.
+- Main actions: select month, move through eight story cards, hide/show amounts on the summary card, download a PNG locally, or share a PNG when the device supports it.
+- Empty state: clear zero-activity and insufficient-history explanations; badges are only earned when their documented data conditions hold.
+- Error state: Wrapped data load or local image generation failure.
+- Data dependency: actual income/expense transactions and, for budget-related badges only, existing planned category budgets.
 
 ## Profile
 

@@ -4,6 +4,7 @@ import "./globals.css";
 import "./theme.css";
 import "./accessibility.css";
 import "./responsive.css";
+import "./analytics.css";
 import { AppShell } from "../components/app-shell";
 import { InstallPrompt } from "../components/install-prompt";
 import { THEME_PALETTES } from "../lib/theme";
