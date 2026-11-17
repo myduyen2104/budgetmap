@@ -500,7 +500,7 @@ export function MovementForm({
       const parsedAmount = normalizeMoneyInput(amount);
       const parsedCents = parsedAmount ? BigInt(parsedAmount.replace(".", "")) : 0n;
       return showError(
-        parsedCents > MAX_MONEY_AMOUNT * 100n
+        parsedCents > MAX_MONEY_AMOUNT * 100n + 99n
           ? "Bạn đã chạm giới hạn số tiền tối đa."
           : "Số tiền phải lớn hơn 0.",
       );

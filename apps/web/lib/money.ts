@@ -1,5 +1,5 @@
 // Money remains a decimal string; bigint is used only for exact input validation.
-export const MAX_MONEY_AMOUNT = 1_000_000_000_000n;
+export const MAX_MONEY_AMOUNT = 99_999_999_999_999_999n;
 
 function parseMoneyInput(value: string): { whole: string; fraction: string } | null {
   const raw = value.trim().replace(/\s/g, "");
@@ -49,12 +49,12 @@ export function isMoneyInputWithinLimit(value: string): boolean {
   const normalized = normalizeMoneyInput(value);
   if (!normalized) return false;
   const [whole, fraction = ""] = normalized.split(".");
-  return BigInt(whole) * 100n + BigInt(fraction) <= MAX_MONEY_AMOUNT * 100n;
+  return BigInt(whole) * 100n + BigInt(fraction) <= MAX_MONEY_AMOUNT * 100n + 99n;
 }
 
 export function formatVnd(value: string): string {
   const [whole, fraction = "00"] = value.split(".");
-  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (fraction !== "00" && fraction !== "0" ? "," + fraction : "");
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (fraction !== "00" && fraction !== "0" ? "," + fraction : "") + " ₫";
 }
 
 export function positiveAmount(value: string): string | null {
