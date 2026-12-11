@@ -4,14 +4,8 @@ Release status: MVP release candidate — approved for staging/internal deployme
 
 Current implementation uses Argon2id passwords, opaque hashed sessions, HttpOnly/SameSite cookies, production Secure cookies, expiry/revocation, DTO whitelist/forbidNonWhitelisted validation, ownership-scoped Prisma queries, strict CORS origin, Origin checks for production state-changing cookie requests and security response headers. Login failures are generic and rate-limited in memory. Secrets and database URLs are not logged or committed. For multiple API instances, use a shared rate-limit store.
 
-## Dependency audit (2026-09-05)
+## Dependency audit (2026-12-11)
 
-High PostCSS advisories are only in Next's build pipeline and are not runtime request processing. High `deepmerge-ts` is only through Prisma CLI configuration. Playwright is E2E-only and Vitest/Vite/esbuild are test/build-only. Available fixes require major upgrades (Next 16, Prisma change, Vitest 5), so no incompatible upgrade was applied. These accepted risks are not production runtime execution paths and must be reviewed during the next planned major upgrade. Playwright browser downloads are performed only from the pinned toolchain in CI/local setup.
+The previous dependency table was stale: its package versions and advisory status no longer matched the committed lockfile. The current lockfile was checked with `npm audit --include=dev`; npm reported zero vulnerabilities. Prisma CLI 6.19.3 is retained, with scoped overrides for `@prisma/config` to use patched `deepmerge-ts` 8.0.0 and `effect` 3.22.1. CI runs a full dependency audit, including development and test dependencies.
 
-| Advisory / path | Severity | Runtime | Mitigation |
-|---|---:|---|---|
-| GHSA-ggr8-5vv4-36mx / Prisma -> deepmerge-ts | High | No | Pin Prisma 6.19.3; planned Prisma upgrade. |
-| GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849 / Next -> PostCSS | High | No, build-only | Do not process untrusted source maps; planned Next upgrade. |
-| GHSA-67mh-4wv8-2f99 / tsx and Vitest -> Vite -> esbuild | Moderate | No | Dev-only; planned toolchain upgrade. |
-| GHSA-7mvr-c777-76hp / `@playwright/test -> playwright` | High | No | E2E-only; pin Playwright and review patch upgrade separately. |
-| GHSA-5xrq-8626-4rwp / `vitest -> vite` | Critical | No | Test-only; do not expose Vitest UI/server; planned Vitest 5 upgrade. |
+The push notification from GitHub reported 38 Dependabot alerts, but its individual alert list was not available in this environment because the configured GitHub CLI token is invalid. Treat the npm audit result as evidence about the current npm lockfile only; refresh and inspect the GitHub alert list after GitHub authentication is restored. Production approval still requires the release checklist and hosting/database controls documented in this repository.

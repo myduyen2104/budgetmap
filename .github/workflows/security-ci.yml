@@ -51,7 +51,7 @@ jobs:
       - run: npx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --esModuleInterop --skipLibCheck scripts/audit-demo-account.ts scripts/seed-demo-data.ts
       - run: npm test
       - run: npm run test:integration
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high
       - run: npm run build --workspace=@budgetmap/web
         env:
           BUDGETMAP_API_PROXY_TARGET: https://api.test.invalid
