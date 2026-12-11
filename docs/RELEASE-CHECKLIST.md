@@ -1,9 +1,10 @@
 # Release Checklist
 
-- Set production `DATABASE_URL`, `AUTH_SESSION_SECRET`, `CORS_ORIGIN`, `NEXT_PUBLIC_API_URL`, `NODE_ENV=production`.
+- Set production `DATABASE_URL`, `CORS_ORIGIN`, `NEXT_PUBLIC_API_URL`, `NODE_ENV=production`, and store operational credentials in the platform secret manager. Set the same random `API_GATEWAY_SECRET` (32+ characters) in web middleware and API runtime. On Vercel, set `BUDGETMAP_TRUST_VERCEL_CLIENT_IP=true`; on other hosts, set exact `TRUSTED_PROXY_CIDRS` on the API.
 - Run `prisma migrate deploy`; never run seed in production.
 - Run tests, typecheck and both workspace builds.
 - Confirm HTTPS, Secure cookies, CORS origin and backups.
+- Confirm direct API requests without the gateway secret are rejected and trusted proxy IPs produce the expected login rate-limit key; keep `/health` available only for readiness checks.
 - Roll back application images, not applied migrations; use forward-compatible migrations.
 - Verify `GET /health` and graceful shutdown in deployment.
 - Review dependency audit and accepted risks in `SECURITY-AUDIT.md`.

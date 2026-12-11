@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Script from "next/script";
+import { headers } from "next/headers";
 import "./globals.css";
 import "./theme.css";
 import "./accessibility.css";
@@ -33,7 +34,8 @@ export const viewport = {
   viewportFit: "cover" as const,
   themeColor: "#1b1730",
 };
-export default function Layout({ children }: { children: ReactNode }) {
+export default async function Layout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="vi" suppressHydrationWarning>
       <head>
@@ -41,7 +43,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <link rel="preload" href="/fonts/GoogleSansFlex-Variable.ttf" as="font" type="font/ttf" crossOrigin="anonymous" />
       </head>
       <body>
-        <Script id="budgetmap-theme-init" strategy="beforeInteractive">{themeInitScript}</Script>
+        <Script id="budgetmap-theme-init" nonce={nonce} strategy="beforeInteractive">{themeInitScript}</Script>
         <AppShell>{children}</AppShell>
         <InstallPrompt />
       </body>

@@ -19,8 +19,20 @@
     },
     {
       "source": "/api/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "x-budgetmap-gateway-key"
+        }
+      ],
       "destination": {
         "service": "api"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "web"
       }
     },
     {

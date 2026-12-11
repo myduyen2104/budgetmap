@@ -27,7 +27,7 @@ exports.default = (0, test_1.defineConfig)({
   ],
   webServer: [
     {
-      command: `DATABASE_URL=${testDatabase} AUTH_SESSION_SECRET=e2e-test-secret-32-bytes API_PORT=${apiPort} CORS_ORIGIN=${baseURL} NODE_ENV=test npm run dev --workspace=@budgetmap/api`,
+      command: `DATABASE_URL=${testDatabase} API_PORT=${apiPort} CORS_ORIGIN=${baseURL} NODE_ENV=test npm run dev --workspace=@budgetmap/api`,
       url: `http://127.0.0.1:${apiPort}/health`,
       reuseExistingServer: true,
       timeout: 60_000,

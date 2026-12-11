@@ -4,7 +4,7 @@ import { DEFAULT_CATEGORIES, type DefaultCategory } from "../packages/shared/src
 
 const prisma = new PrismaClient();
 const username = "budgetmap-demo";
-const password = "BudgetMapDemo2026!";
+const password = process.env.DEMO_USER_PASSWORD;
 const extras: DefaultCategory[] = [
   { name: "Tiền trọ", type: "EXPENSE", icon: "house", color: "purple" },
   { name: "Cho ba mẹ", type: "EXPENSE", icon: "users", color: "pink" },
@@ -140,6 +140,7 @@ function splitTotal(total: number, count: number): number[] {
 
 async function main(): Promise<void> {
   if (process.env.NODE_ENV === "production") throw new Error("Demo seed is disabled in production.");
+  if (!password || password.length < 20) throw new Error("Set DEMO_USER_PASSWORD to a unique password of at least 20 characters in your local environment.");
   const rawUrl = process.env.DATABASE_URL;
   if (!rawUrl) throw new Error("DATABASE_URL is required.");
   const url = new URL(rawUrl);

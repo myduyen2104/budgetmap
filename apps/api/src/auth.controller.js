@@ -16,13 +16,14 @@ exports.AuthController = void 0;
 const common_1 = require("@nestjs/common");
 const auth_service_js_1 = require("./auth.service.js");
 const dtos_js_1 = require("./dtos.js");
+const security_middleware_js_1 = require("./security-middleware.js");
 let AuthController = class AuthController {
     constructor(auth) {
         this.auth = auth;
     }
     token(r) { return r.cookies?.budgetmap_session; }
-    register(body) { return this.auth.register(body.username, body.password, body.displayName); }
-    async login(req, body, res) { const result = await this.auth.login(body.username, body.password, req.ip); res.cookie('budgetmap_session', result.token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 604800000 }); return result.user; }
+    register(req, body) { return this.auth.register(body.username, body.password, body.displayName, (0, security_middleware_js_1.getClientIpForRateLimit)(req)); }
+    async login(req, body, res) { const result = await this.auth.login(body.username, body.password, (0, security_middleware_js_1.getClientIpForRateLimit)(req)); res.cookie('budgetmap_session', result.token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 604800000 }); return result.user; }
     async logout(req, res) { await this.auth.logout(this.token(req)); res.clearCookie('budgetmap_session', { path: '/' }); return res.send(); }
     async me(req) { return this.auth.publicUser(await this.auth.fromToken(this.token(req))); }
     async update(req, body) { const user = await this.auth.fromToken(this.token(req)); return this.auth.updateProfile(user.id, body); }
@@ -31,9 +32,10 @@ let AuthController = class AuthController {
 exports.AuthController = AuthController;
 __decorate([
     (0, common_1.Post)('register'),
-    __param(0, (0, common_1.Body)()),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [dtos_js_1.RegisterDto]),
+    __metadata("design:paramtypes", [Object, dtos_js_1.RegisterDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "register", null);
 __decorate([

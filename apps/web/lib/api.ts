@@ -1,11 +1,7 @@
-const configuredBase =
-  process.env.NEXT_PUBLIC_E2E_API_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  "http://localhost:3001/api";
-
 function requestUrl(path: string): string {
-  // Keep browser cookies first-party; Next proxies /api to the configured API host.
-  return typeof window === "undefined" ? configuredBase + path : `/api${path}`;
+  // Keep API calls same-origin. The server-side Next rewrite chooses the API host;
+  // do not embed that private origin in client bundles.
+  return `/api${path}`;
 }
 
 export async function api<T = unknown>(

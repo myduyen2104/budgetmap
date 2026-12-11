@@ -1,0 +1,113 @@
+{
+  "version": "1.0",
+  "stitch": {
+    "projectId": "9474209824507220667",
+    "referenceScreen": {
+      "id": "4423287270935376430",
+      "route": "/plans/2026/11",
+      "title": "BudgetMap - Ke hoach",
+      "deviceType": "DESKTOP",
+      "extractedAt": "2026-11-17T09:45:59.038Z"
+    },
+    "referenceScreens": [
+      {
+        "id": "6974115693369153483",
+        "route": "/test-import",
+        "title": "BudgetMap Import Test",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:15:54.098Z"
+      },
+      {
+        "id": "11439217531100210205",
+        "route": "/dashboard",
+        "title": "BudgetMap - dashboard",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:39:24.623Z"
+      },
+      {
+        "id": "5362490733082529102",
+        "route": "/transactions",
+        "title": "BudgetMap - transactions",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:39:51.886Z"
+      },
+      {
+        "id": "68659085135351014",
+        "route": "/analysis",
+        "title": "BudgetMap - analysis",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:40:27.732Z"
+      },
+      {
+        "id": "433900069418236582",
+        "route": "/financial-map",
+        "title": "BudgetMap - financial-map",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:41:04.131Z"
+      },
+      {
+        "id": "1216461873523271389",
+        "route": "/wallets",
+        "title": "BudgetMap - wallets",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:41:34.938Z"
+      },
+      {
+        "id": "12200241335258410007",
+        "route": "/categories",
+        "title": "BudgetMap - categories",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:42:06.980Z"
+      },
+      {
+        "id": "5460188863761336537",
+        "route": "/notifications",
+        "title": "BudgetMap - notifications",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:42:40.512Z"
+      },
+      {
+        "id": "6956316866002184194",
+        "route": "/profile",
+        "title": "BudgetMap - profile",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:43:15.029Z"
+      },
+      {
+        "id": "5192582885706184070",
+        "route": "/settings",
+        "title": "BudgetMap - settings",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:43:47.899Z"
+      },
+      {
+        "id": "8548420420783099658",
+        "route": "/wrapped",
+        "title": "BudgetMap - wrapped",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:44:14.346Z"
+      },
+      {
+        "id": "13082270499394970303",
+        "route": "/login",
+        "title": "BudgetMap - login",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:44:52.681Z"
+      },
+      {
+        "id": "15638274888878913526",
+        "route": "/register",
+        "title": "BudgetMap - register",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:45:27.167Z"
+      },
+      {
+        "id": "4423287270935376430",
+        "route": "/plans/2026/11",
+        "title": "BudgetMap - Ke hoach",
+        "deviceType": "DESKTOP",
+        "extractedAt": "2026-11-17T09:45:59.038Z"
+      }
+    ]
+  }
+}

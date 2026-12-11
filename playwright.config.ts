@@ -30,7 +30,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `${e2ePath} DATABASE_URL=${testDatabase} AUTH_SESSION_SECRET=e2e-test-secret-32-bytes API_PORT=${apiPort} CORS_ORIGIN=${baseURL} NODE_ENV=test ${npm22} run dev --workspace=@budgetmap/api`,
+      command: `${e2ePath} DATABASE_URL=${testDatabase} API_PORT=${apiPort} CORS_ORIGIN=${baseURL} NODE_ENV=test ${npm22} run dev --workspace=@budgetmap/api`,
       url: `http://127.0.0.1:${apiPort}/health`,
       reuseExistingServer: false,
       timeout: 60_000,

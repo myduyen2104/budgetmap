@@ -7,6 +7,7 @@ The reminder feature uses three shared daily schedules in Vietnam time: 13:00, 1
 Configure these for Production and redeploy:
 
 - `CRON_SECRET`: a long random secret. Generate locally with `openssl rand -hex 32`.
+- `API_GATEWAY_SECRET`: the same random value (at least 32 characters) configured only in the web middleware and API runtime. The schedule must target the web deployment URL so the middleware can attach the private gateway header; never point QStash at the public API origin.
 - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: generate locally with `npx web-push generate-vapid-keys`.
 - `VAPID_SUBJECT`: a contact URI such as `mailto:hello@budgetmap.app`.
 

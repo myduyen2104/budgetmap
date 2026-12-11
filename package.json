@@ -13,10 +13,11 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "test": "vitest run tests/finance.test.ts tests/monthly-plan.test.ts tests/transfer-presentation.test.ts tests/analytics-domain.test.ts",
+    "test": "vitest run tests/finance.test.ts tests/monthly-plan.test.ts tests/transfer-presentation.test.ts tests/analytics-domain.test.ts tests/security-web-middleware.test.ts",
     "test:e2e": "DATABASE_URL=postgresql://budgetmap:budgetmap@127.0.0.1:5434/budgetmap_test?schema=public npm run db:test:migrate && node node_modules/@playwright/test/cli.js test tests/e2e/smoke.spec.ts tests/e2e/transfers.spec.ts tests/e2e/analytics-wrapped.spec.ts",
     "test:a11y": "DATABASE_URL=postgresql://budgetmap:budgetmap@127.0.0.1:5434/budgetmap_test?schema=public npm run db:test:migrate && node node_modules/@playwright/test/cli.js test tests/e2e/a11y.spec.ts tests/e2e/analytics-wrapped.spec.ts --workers=2",
     "test:integration": "node scripts/run-integration.mjs",
+    "security:audit-demo": "node --import tsx scripts/audit-demo-account.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p apps/web/tsconfig.json",
     "db:generate": "prisma generate --schema packages/api/prisma/schema.prisma",
     "db:validate": "prisma validate --schema packages/api/prisma/schema.prisma",
@@ -27,14 +28,17 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
-    "@playwright/test": "^1.55.0",
+    "@playwright/test": "^1.55.1",
     "@types/node": "^22.0.0",
     "prisma": "6.19.3",
     "tsx": "4.23.13",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@flaticon/flaticon-uicons": "^3.3.1"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
   }
 }

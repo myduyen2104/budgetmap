@@ -15,6 +15,122 @@ main {
   min-width: 0;
 }
 
+@media (max-width: 767px) {
+  .dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dashboard-page > .planner-welcome,
+  .dashboard-page > .getting-started,
+  .dashboard-page > .planner-budget-card,
+  .dashboard-page > .wallet-overview,
+  .dashboard-page > .planner-recent,
+  .dashboard-page > .planner-actions,
+  .dashboard-page > .planner-chart,
+  .dashboard-page > .planner-alerts {
+    width: 100%;
+    margin: 0;
+  }
+
+  .dashboard-page > .planner-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dashboard-page > .planner-welcome > div:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dashboard-page > .planner-welcome > div:first-child h1 {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+    white-space: nowrap;
+  }
+
+  .dashboard-page > .planner-welcome .planner-month {
+    flex: 0 0 150px;
+    width: 150px;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .dashboard-page > .planner-welcome .month-picker {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dashboard-page > .planner-welcome .month-picker-trigger {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 0.75rem;
+  }
+
+  .dashboard-page > .getting-started { display: none; }
+  .dashboard-page > .planner-actions { display: none; }
+  .dashboard-page > .planner-alerts > section {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .dashboard-page > .planner-alerts h2 {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+  }
+
+  .dashboard-page > .planner-alerts p {
+    margin: 0;
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-page > .planner-alerts > section + section {
+    margin-top: 10px;
+  }
+
+  .dashboard-page .planner-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .dashboard-page .planner-metrics span,
+  .dashboard-page .planner-metrics strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-page .wallet-overview-grid {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .dashboard-page .wallet-overview-grid > div {
+    flex: 0 0 min(72vw, 230px);
+    min-width: 0;
+  }
+
+  .dashboard-page .planner-transaction {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dashboard-page .planner-transaction small {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .dashboard-page .planner-transaction b {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1023px) {
   .shell > .sidebar {
     width: 84px;

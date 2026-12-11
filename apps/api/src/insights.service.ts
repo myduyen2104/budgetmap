@@ -39,6 +39,7 @@ type PeriodSummary = {
 
 @Injectable()
 export class InsightsService {
+  private analyticsToday = () => businessDate();
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(MonthlyPlansService) private readonly plans: MonthlyPlansService,
@@ -181,8 +182,8 @@ export class InsightsService {
   }
 
   async comparison(uid: string, month: string) {
-    const period = monthWindow(month);
-    const previous = monthWindow(addMonths(month, -1));
+    const period = monthWindow(month, this.analyticsToday());
+    const previous = monthWindow(addMonths(month, -1), this.analyticsToday());
     const [currentData, previousData] = await Promise.all([this.readPeriod(uid, period), this.readPeriod(uid, previous)]);
     const currentByCategory = new Map(currentData.categories.map((item) => [item.categoryId, item]));
     const previousByCategory = new Map(previousData.categories.map((item) => [item.categoryId, item]));
@@ -214,9 +215,9 @@ export class InsightsService {
     };
   }
 
-  async analyticsComparison(uid: string, monthA: string, monthB: string, mode: AnalyticsComparisonMode, walletId?: string) {
+  async analyticsComparison(uid: string, monthA: string, monthB: string, mode: AnalyticsComparisonMode, walletId?: string, today = this.analyticsToday()) {
     await this.validateWallet(uid, walletId);
-    const windows = comparisonWindows(monthA, monthB, mode);
+    const windows = comparisonWindows(monthA, monthB, mode, today);
     const [a, b] = await Promise.all([this.readPeriod(uid, windows.a, walletId), this.readPeriod(uid, windows.b, walletId)]);
     const aById = new Map(a.categories.map((item) => [item.categoryId, item]));
     const bById = new Map(b.categories.map((item) => [item.categoryId, item]));
@@ -272,10 +273,10 @@ export class InsightsService {
   async trends(uid: string, months: number, walletId?: string) {
     if (![3, 6, 12].includes(months)) throw new BadRequestException('INVALID_MONTH_RANGE');
     await this.validateWallet(uid, walletId);
-    const today = businessDate();
+    const today = this.analyticsToday();
     const currentMonth = today.slice(0, 7);
     const startMonth = addMonths(currentMonth, 1 - months);
-    const start = monthWindow(startMonth).from;
+    const start = monthWindow(startMonth, today).from;
     const end = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1, Number(today.slice(8, 10)) + 1));
     const rows = await this.db.transaction.groupBy({
       by: ['transactionDate', 'type'],
@@ -317,9 +318,9 @@ export class InsightsService {
 
   async dailySpending(uid: string, month: string, walletId?: string) {
     await this.validateWallet(uid, walletId);
-    const period = monthWindow(month);
+    const period = monthWindow(month, this.analyticsToday());
     const summary = await this.readPeriod(uid, period, walletId);
-    const today = businessDate();
+    const today = this.analyticsToday();
     const elapsedDays = period.dayCount;
     const averageDailyExpense = elapsedDays ? summary.expense.div(elapsedDays) : zero();
     const daysWithExpense = [...summary.daily.values()].filter((day) => day.expense.gt(0)).length;
@@ -357,7 +358,7 @@ export class InsightsService {
 
   async categoryDistribution(uid: string, month: string, walletId?: string) {
     await this.validateWallet(uid, walletId);
-    const period = monthWindow(month);
+    const period = monthWindow(month, this.analyticsToday());
     const summary = await this.readPeriod(uid, period, walletId);
     const items = summary.categories.map((item) => ({
       categoryId: item.categoryId,
@@ -451,10 +452,10 @@ export class InsightsService {
   }
 
   async wrapped(uid: string, month: string) {
-    const selected = monthWindow(month);
+    const selected = monthWindow(month, this.analyticsToday());
     const previousMonth = addMonths(month, -1);
     const compareMode: AnalyticsComparisonMode = selected.status === 'current' ? 'same_period' : 'full_month';
-    const comparison = comparisonWindows(month, previousMonth, compareMode);
+    const comparison = comparisonWindows(month, previousMonth, compareMode, this.analyticsToday());
     const [current, previous] = await Promise.all([
       this.readPeriod(uid, selected),
       this.readPeriod(uid, comparison.b),
@@ -619,7 +620,7 @@ export class InsightsService {
   }
 
   async financialMap(uid: string, month: string) {
-    const period = monthWindow(month);
+    const period = monthWindow(month, this.analyticsToday());
     const [data, transactions] = await Promise.all([
       this.readPeriod(uid, period),
       this.db.transaction.findMany({
@@ -628,7 +629,7 @@ export class InsightsService {
         orderBy: [{ transactionDate: 'asc' }, { createdAt: 'asc' }],
       }),
     ]);
-    const now = businessDate();
+    const now = this.analyticsToday();
     const current = month === now.slice(0, 7);
     const elapsed = period.dayCount || 1;
     const remainingDays = current ? Math.max(0, period.daysInMonth - elapsed) : 0;

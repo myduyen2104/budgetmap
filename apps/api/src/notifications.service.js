@@ -16,10 +16,32 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.NotificationsService = void 0;
+exports.isAllowedPushEndpoint = isAllowedPushEndpoint;
 const common_1 = require("@nestjs/common");
 const prisma_service_js_1 = require("./prisma.service.js");
 const web_push_1 = __importDefault(require("web-push"));
-const node_net_1 = require("node:net");
+const node_crypto_1 = require("node:crypto");
+const MAX_PUSH_SUBSCRIPTIONS_PER_USER = 10;
+const DEFAULT_PUSH_ENDPOINT_DOMAINS = ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com'];
+class TooManyRequestsException extends common_1.HttpException {
+    constructor(message) { super(message, 429); }
+}
+function isAllowedPushEndpoint(endpoint) {
+    if (endpoint.length > 2048)
+        return false;
+    let url;
+    try {
+        url = new URL(endpoint);
+    }
+    catch {
+        return false;
+    }
+    if (url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password || url.hash)
+        return false;
+    const hostname = url.hostname.toLowerCase().replace(/\.$/, '');
+    const configuredDomains = (process.env.PUSH_ALLOWED_ENDPOINT_DOMAINS ?? '').split(',').map(domain => domain.trim().toLowerCase().replace(/^\./, '').replace(/\.$/, '')).filter(Boolean);
+    return [...DEFAULT_PUSH_ENDPOINT_DOMAINS, ...configuredDomains].some(domain => hostname === domain || hostname.endsWith(`.${domain}`));
+}
 const DAILY_REMINDER_MESSAGES = [
     { title: 'Bạn lại quên ghi chi tiêu rồi nè!', body: 'Không sao, BudgetMap ở đây nhắc bạn lưu lại liền đây.' },
     { title: 'Hôm nay ví mình đi đâu rồi ta?', body: 'Kể BudgetMap nghe vài khoản bạn vừa chi nha, ghi nhanh lắm!' },
@@ -82,23 +104,32 @@ let NotificationsService = class NotificationsService {
     async subscribe(userId, input) {
         if (!input || typeof input.endpoint !== 'string' || typeof input.keys?.p256dh !== 'string' || typeof input.keys?.auth !== 'string')
             throw new common_1.BadRequestException('INVALID_PUSH_ENDPOINT');
-        let url;
-        try {
-            url = new URL(input.endpoint);
-        }
-        catch {
+        if (!isAllowedPushEndpoint(input.endpoint) || !/^[A-Za-z0-9_-]{80,100}$/.test(input.keys.p256dh) || !/^[A-Za-z0-9_-]{16,64}$/.test(input.keys.auth))
             throw new common_1.BadRequestException('INVALID_PUSH_ENDPOINT');
-        }
-        if (url.protocol !== 'https:' || (url.port && url.port !== '443') || url.username || url.password || !url.hostname.includes('.') || (0, node_net_1.isIP)(url.hostname) || url.hostname === 'localhost' || url.hostname.endsWith('.local') || url.hostname.endsWith('.internal') || !input.keys.p256dh || !input.keys.auth)
-            throw new common_1.BadRequestException('INVALID_PUSH_ENDPOINT');
-        await this.db.$transaction([
-            this.db.pushSubscription.upsert({
-                where: { endpoint: input.endpoint },
-                create: { userId, endpoint: input.endpoint, p256dh: input.keys.p256dh, auth: input.keys.auth },
-                update: { userId, p256dh: input.keys.p256dh, auth: input.keys.auth },
-            }),
-            this.db.user.update({ where: { id: userId }, data: { dailyReminderEnabled: true } }),
-        ]);
+        await this.db.$transaction(async (tx) => {
+            await tx.$queryRaw `SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE`;
+            const existing = await tx.pushSubscription.findUnique({ where: { endpoint: input.endpoint }, select: { userId: true } });
+            if (existing && existing.userId !== userId)
+                throw new common_1.ForbiddenException('PUSH_ENDPOINT_OWNED_BY_ANOTHER_USER');
+            if (existing) {
+                await tx.pushSubscription.update({ where: { endpoint: input.endpoint }, data: { p256dh: input.keys.p256dh, auth: input.keys.auth } });
+            }
+            else {
+                const count = await tx.pushSubscription.count({ where: { userId } });
+                if (count >= MAX_PUSH_SUBSCRIPTIONS_PER_USER)
+                    throw new TooManyRequestsException('PUSH_SUBSCRIPTION_LIMIT');
+                const claimed = await tx.$queryRaw `
+          INSERT INTO "PushSubscription" ("id", "userId", "endpoint", "p256dh", "auth")
+          VALUES (${(0, node_crypto_1.randomUUID)()}, ${userId}, ${input.endpoint}, ${input.keys.p256dh}, ${input.keys.auth})
+          ON CONFLICT ("endpoint") DO UPDATE SET "p256dh" = EXCLUDED."p256dh", "auth" = EXCLUDED."auth"
+          WHERE "PushSubscription"."userId" = EXCLUDED."userId"
+          RETURNING "userId"
+        `;
+                if (!claimed.length)
+                    throw new common_1.ForbiddenException('PUSH_ENDPOINT_OWNED_BY_ANOTHER_USER');
+            }
+            await tx.user.update({ where: { id: userId }, data: { dailyReminderEnabled: true } });
+        });
         return { enabled: true };
     }
     async unsubscribe(userId) {
