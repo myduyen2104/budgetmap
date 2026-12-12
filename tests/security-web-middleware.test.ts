@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
-import { middleware } from '../apps/web/middleware.js';
+import { config as middlewareConfig, middleware } from '../apps/web/middleware.js';
 
 const vercelConfig = JSON.parse(readFileSync('vercel.json', 'utf8'));
 
@@ -18,6 +18,10 @@ afterEach(() => {
 });
 
 describe('web API gateway middleware', () => {
+  it('uses Node.js runtime so Vercel Services does not emit an unsupported Edge Function', () => {
+    expect(middlewareConfig.runtime).toBe('nodejs');
+  });
+
   it('routes unsigned API requests through web middleware before the API service', () => {
     const apiRoutes = vercelConfig.rewrites.filter((route: { source: string }) => route.source === '/api/(.*)');
     expect(apiRoutes).toHaveLength(2);
