@@ -66,6 +66,8 @@ async function main() {
     assert.equal((await req('/auth/me', 'GET', undefined, undefined, undefined, null)).status, 403, 'direct API access without the gateway key is denied');
     assert.equal((await req('/auth/me', 'GET', undefined, undefined, undefined, 'wrong-gateway-secret')).status, 403, 'invalid gateway keys are denied');
     assert.equal((await req('/health', 'GET', undefined, undefined, undefined, null)).status, 200, 'health checks stay available without gateway credentials');
+    assert.equal((await req('/analytics/trends?months=3')).status, 401, 'analytics routes are registered and require a session');
+    assert.equal((await req('/financial-map?month=2026-12')).status, 401, 'financial map route is registered and requires a session');
 
     for (let i = 0; i < 10; i++) {
       const created = await req('/auth/register', 'POST', { username: `su${randomUUID().replaceAll('-', '').slice(0, 10)}`, password: 'ValidPass1!' }, undefined, 'http://localhost:3000');

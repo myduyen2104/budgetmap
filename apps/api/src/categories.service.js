@@ -24,11 +24,11 @@ let CategoriesService = class CategoriesService {
     normalize(b) { const name = b.name.trim(); if (!name)
         throw new common_1.ConflictException('CATEGORY_NAME_REQUIRED'); if (b.icon && !categories_js_1.CATEGORY_ICONS.includes(b.icon))
         throw new common_1.BadRequestException('INVALID_CATEGORY_ICON'); if (b.color && !categories_js_1.CATEGORY_COLORS.includes(b.color))
-        throw new common_1.BadRequestException('INVALID_CATEGORY_COLOR'); const fallback = (0, categories_js_1.defaultCategory)(name, b.type); return { name, type: b.type, icon: b.icon ?? fallback.icon, color: b.color ?? fallback.color }; }
+        throw new common_1.BadRequestException('INVALID_CATEGORY_COLOR'); const fallback = (0, categories_js_1.defaultCategory)(name, b.type); return { name, type: b.type, groupId: b.groupId || null, icon: b.icon ?? fallback.icon, color: b.color ?? fallback.color }; }
     async create(userId, b) { const data = this.normalize(b); const duplicate = await this.db.category.findFirst({ where: { userId, type: data.type, name: { equals: data.name, mode: 'insensitive' }, archivedAt: null } }); if (duplicate)
         throw new common_1.ConflictException('CATEGORY_DUPLICATE'); return this.db.category.create({ data: { ...data, userId } }); }
     async update(userId, id, b) { const old = await this.db.category.findFirst({ where: { id, userId } }); if (!old)
-        throw new common_1.NotFoundException(); const data = this.normalize({ name: b.name ?? old.name, type: b.type ?? old.type, icon: b.icon ?? old.icon ?? undefined, color: b.color ?? old.color ?? undefined }); const duplicate = await this.db.category.findFirst({ where: { userId, type: data.type, name: { equals: data.name, mode: 'insensitive' }, archivedAt: null, NOT: { id } } }); if (duplicate)
+        throw new common_1.NotFoundException(); const data = this.normalize({ name: b.name ?? old.name, type: b.type ?? old.type, groupId: b.groupId ?? old.groupId ?? undefined, icon: b.icon ?? old.icon ?? undefined, color: b.color ?? old.color ?? undefined }); const duplicate = await this.db.category.findFirst({ where: { userId, type: data.type, name: { equals: data.name, mode: 'insensitive' }, archivedAt: null, NOT: { id } } }); if (duplicate)
         throw new common_1.ConflictException('CATEGORY_DUPLICATE'); return this.db.category.update({ where: { id }, data }); }
     async archive(userId, id) { if (!await this.db.category.findFirst({ where: { id, userId } }))
         throw new common_1.NotFoundException(); return this.db.category.update({ where: { id }, data: { archivedAt: new Date() } }); }

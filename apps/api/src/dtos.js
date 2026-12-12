@@ -16,14 +16,12 @@ class RegisterDto {
 exports.RegisterDto = RegisterDto;
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.Length)(3, 64),
-    (0, class_validator_1.Matches)(/^[a-zA-Z0-9_.-]+$/),
+    (0, class_validator_1.Matches)(/^(?=.{3,15}$)[a-z0-9._@]+$/, { message: 'Tên tài khoản phải có 3–15 ký tự, không có khoảng trắng và chỉ gồm chữ thường, số, ., _, @.' }),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "username", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
-    (0, class_validator_1.MinLength)(8),
-    (0, class_validator_1.MaxLength)(128),
+    (0, class_validator_1.Matches)(/^(?=.{8,128}$)(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).+$/, { message: 'Mật khẩu phải có 8–128 ký tự, gồm ít nhất 1 chữ in hoa, 1 chữ số và 1 ký tự đặc biệt.' }),
     __metadata("design:type", String)
 ], RegisterDto.prototype, "password", void 0);
 __decorate([
@@ -85,6 +83,12 @@ __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.MaxLength)(64),
     __metadata("design:type", String)
+], CategoryDto.prototype, "groupId", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(64),
+    __metadata("design:type", String)
 ], CategoryDto.prototype, "icon", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
@@ -106,6 +110,12 @@ __decorate([
     (0, class_validator_1.IsIn)(['INCOME', 'EXPENSE']),
     __metadata("design:type", String)
 ], CategoryUpdateDto.prototype, "type", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.MaxLength)(64),
+    __metadata("design:type", String)
+], CategoryUpdateDto.prototype, "groupId", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

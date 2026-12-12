@@ -48,6 +48,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx tsc -p apps/api/tsconfig.json --noEmit
+      - run: npx tsc -p apps/api/tsconfig.json && cp apps/api/dist/apps/api/src/*.js apps/api/src/
       - run: npx tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --esModuleInterop --skipLibCheck scripts/audit-demo-account.ts scripts/seed-demo-data.ts
       - run: npm test
       - run: npm run test:integration
